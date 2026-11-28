@@ -29,6 +29,7 @@ import {
   PopupService
 } from '../../../core/services/popup.service';
 import {
+  IGV,
   convertirPrecio,
   calcularPrecioReferencial,
   calcularPrecioVenta,
@@ -289,7 +290,6 @@ readonly gananciaPEN = computed(() =>
 // ==========================================
 // CAMBIAR MODO DE PRECIO
 // ==========================================
-
 cambiarModoPrecio(
   modo: 'automatico' | 'manual'
 ): void {
@@ -303,19 +303,20 @@ cambiarModoPrecio(
   if (modo === 'automatico') {
 
     if (this.form.currency !== 'USD') {
-
       this.form.reference_price = null;
-
     }
 
     this.form.currency = 'USD';
 
     this.actualizarPrecioFinal();
 
+  } else {
+
+    this.prepararPrecioManual();
+
   }
 
 }
-
 
 // ==========================================
 // CAMBIAR COSTO DE COMPRA
@@ -369,12 +370,14 @@ actualizarPrecioFinal(): void {
 // ==========================================
 
 costosValidos(): boolean {
+if (this.modoPrecio() === 'manual') {
 
-  if (this.modoPrecio() === 'manual') {
+  return (
+    Number.isFinite(this.form.price) &&
+    this.form.price >= 0
+  );
 
-    return true;
-
-  }
+}
 
   const costo = this.costoCompra();
 
@@ -400,7 +403,70 @@ costosValidos(): boolean {
 
 }
 
+// ==========================================
+// PRECIO MANUAL SEGUN MONEDA
+// ==========================================
 
+precioManualVisible(): number | null {
+
+  if (!Number.isFinite(this.form.price)) {
+    return null;
+  }
+
+  return this.form.currency === 'USD'
+    ? this.precioManualUSD()
+    : this.form.price;
+
+}
+
+cambiarPrecioManual(valor: number | null): void {
+
+  if (valor === null) {
+
+    this.form.price = NaN;
+
+    return;
+
+  }
+
+  this.form.price =
+    this.form.currency === 'USD'
+      ? Math.round(
+          valor / (1 + IGV) * 1000000
+        ) / 1000000
+      : valor;
+
+}
+
+cambiarMonedaManual(moneda: Currency): void {
+
+  if (this.form.currency === moneda) {
+    return;
+  }
+
+  const precio = convertirPrecio(
+    this.form,
+    moneda,
+    this.tipoCambio()
+  );
+
+  const referencia =
+    this.form.reference_price === null
+      ? null
+      : convertirPrecio(
+          this.form,
+          moneda,
+          this.tipoCambio(),
+          true
+        );
+
+  this.form.currency = moneda;
+
+  this.form.price = precio;
+
+  this.form.reference_price = referencia;
+
+}
 nuevoProducto(): void {
 
   this.versionEdicion++;
@@ -425,6 +491,107 @@ nuevoProducto(): void {
 
 }
 
+// ==========================================
+// PRECIO MANUAL CON IGV
+// ==========================================
+
+precioManualUSD(): number | null {
+
+  if (!Number.isFinite(this.form.price)) {
+    return null;
+  }
+
+  return Math.round(
+    this.money(this.form, 'USD') *
+    (1 + IGV) * 100
+  ) / 100;
+
+}
+
+cambiarPrecioManualUSD(valor: number | null): void {
+
+  this.prepararPrecioManual();
+
+  this.form.price = valor === null
+    ? NaN
+    : Math.round(
+        valor / (1 + IGV) * 1000000
+      ) / 1000000;
+
+}
+
+
+// ==========================================
+// NORMALIZAR MONEDA BASE
+// ==========================================
+prepararPrecioManual(): void {
+
+  if (
+    this.form.currency !== 'USD' &&
+    this.form.currency !== 'PEN'
+  ) {
+    this.form.currency = 'USD';
+  }
+
+}
+
+
+// ==========================================
+// PRECIO REFERENCIAL
+// ==========================================
+precioReferencialVisible(): number | null {
+
+  if (this.form.reference_price === null) {
+    return null;
+  }
+
+  return Math.round(
+
+    this.form.reference_price *
+    (this.form.currency === 'USD' ? 1 + IGV : 1) *
+    100
+
+  ) / 100;
+
+}
+cambiarPrecioReferencial(valor: number | null): void {
+
+  if (valor === null) {
+
+    this.form.reference_price = null;
+
+    return;
+
+  }
+
+  this.form.reference_price =
+    this.form.currency === 'USD'
+
+      ? Math.round(
+          valor / (1 + IGV) * 1000000
+        ) / 1000000
+
+      : valor;
+
+}
+referenciaInternaVisible(): number {
+
+  const precioFinal =
+
+    this.form.currency === 'USD'
+
+      ? this.precioManualUSD() ?? 0
+
+      : this.form.price;
+
+  return calcularPrecioReferencial(
+    Number.isFinite(precioFinal)
+      ? precioFinal
+      : 0,
+    12
+  );
+
+}
 
 
 async editar(producto: Product): Promise<void> {
@@ -607,7 +774,26 @@ async guardar(): Promise<void> {
     const editando = this.form.id > 0;
 
     let costos: ProductCostInput | null = null;
+// ======================================
+// PRECIO MANUAL CON IGV
+// ======================================
 
+if (this.modoPrecio() === 'manual') {
+
+  this.prepararPrecioManual();
+
+  if (
+    !Number.isFinite(this.form.price) ||
+    this.form.price < 0
+  ) {
+
+    throw new Error(
+      'Ingresa un precio de venta válido.'
+    );
+
+  }
+
+}
 
     // ======================================
     // PRECIO AUTOMATICO

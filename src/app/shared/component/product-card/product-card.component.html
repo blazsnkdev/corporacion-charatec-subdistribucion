@@ -70,7 +70,6 @@
         : 'Sin stock disponible' }}
 
     </div>
-
 <div class="price-section">
 
   @if (
@@ -83,7 +82,7 @@
       <span>Antes</span>
 
       <del>
-        US$ {{ precioAnterior() | number:'1.2-2' }} + IGV
+        US$ {{ precioAnterior() * 1.18 | number:'1.2-2' }}
       </del>
 
     </div>
@@ -92,9 +91,9 @@
 
   <div class="usd-price">
 
-    US$ {{ precioUSD() | number:'1.2-2' }}
+    US$ {{ precioUSD() * 1.18 | number:'1.2-2' }}
 
-    <span class="igv-label">+ IGV</span>
+    <span class="igv-label">Incl. IGV</span>
 
   </div>
 
@@ -113,7 +112,6 @@
   </small>
 
 </div>
-
     <a
       class="whatsapp-button"
       [href]="whatsapp()"

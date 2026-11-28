@@ -197,9 +197,7 @@
             <div class="form-group">
 
               <label>
-
-                Precio final (USD)
-
+                Precio venta (USD sin IGV)
               </label>
 
               <div class="calculated-price">
@@ -216,52 +214,52 @@
 
           } @else {
 
-
+          <!-- PRECIO MANUAL -->
           <!-- PRECIO MANUAL -->
 
           <div class="form-row">
 
             <div class="form-group">
 
-              <label for="currency">
-
+              <label for="currencyManual">
                 Moneda base
-
               </label>
 
-              <select id="currency" name="currency" [(ngModel)]="form.currency"
-                (ngModelChange)="form.reference_price = null" required>
+              <select id="currencyManual" name="currencyManual" [ngModel]="form.currency"
+                (ngModelChange)="cambiarMonedaManual($event)">
 
                 <option value="USD">
-
-                  Dólares sin IGV
-
+                  Dólares con IGV
                 </option>
 
                 <option value="PEN">
-
                   Soles con IGV
-
                 </option>
 
               </select>
 
             </div>
 
-
             <div class="form-group">
 
-              <label for="price">
-
-                Precio final
-
+              <label for="priceManual">
+                Precio final con IGV
               </label>
 
-              <input id="price" name="price" type="number" min="0" step="0.01" [(ngModel)]="form.price" required />
+              <input id="priceManual" name="priceManual" type="number" min="0" step="0.01"
+                [ngModel]="precioManualVisible()" (ngModelChange)="cambiarPrecioManual($event)" required />
 
             </div>
 
           </div>
+
+          <small class="help">
+
+            Ingresa el precio final incluyendo
+            tu ganancia y el IGV.
+
+          </small>
+
 
           }
 
@@ -269,24 +267,25 @@
           <div class="conversion-card">
 
             <span class="conversion-label">
-              CONVERSIÓN AUTOMÁTICA
+
+              PRECIO FINAL DE VENTA
             </span>
 
             <div class="conversion-values">
 
               <div>
 
-                <small>Dólares</small>
+                <small>Dólares con IGV</small>
 
                 <strong>
-                  US$ {{ money(form, 'USD') | number:'1.2-2' }}
+                  US$ {{ precioManualUSD() | number:'1.2-2' }}
                 </strong>
 
               </div>
 
               <div>
 
-                <small>Soles</small>
+                <small>Soles con IGV</small>
 
                 <strong>
                   S/ {{ money(form, 'PEN') | number:'1.2-2' }}
@@ -297,8 +296,10 @@
             </div>
 
             <small>
+
               Tipo de cambio:
               S/ {{ tipoCambio() | number:'1.2-4' }}
+
             </small>
 
           </div>
@@ -356,38 +357,60 @@
 
           }
 
+          <!-- PRECIO REFERENCIAL SUGERIDO -->
+
           <div class="reference-box">
 
-            <span>Estimación interna +12%</span>
+            <span>
+
+              Precio referencial sugerido +12%
+
+            </span>
 
             <strong>
-              {{ form.currency }}
-              {{ referenciaInterna() | number:'1.2-2' }}
+
+              {{ form.currency === 'USD' ? 'US$' : 'S/' }}
+
+              {{ referenciaInternaVisible() | number:'1.2-2' }}
+
             </strong>
 
-            <small>No se publica automáticamente.</small>
+            <small>
+
+              Incluido IGV. Referencia interna.
+              No se publica automáticamente.
+
+            </small>
 
           </div>
+
+
+          <!-- PRECIO REFERENCIAL REAL -->
 
           <div class="form-group">
 
             <label for="reference">
 
-              Precio referencial real (opcional)
+              Precio referencial real
+              ({{ form.currency }} con IGV)
 
             </label>
 
             <input id="reference" name="reference" type="number" min="0" step="0.01"
-              placeholder="Precio anterior verificable" [(ngModel)]="form.reference_price" />
+              placeholder="Precio anterior verificable" [ngModel]="precioReferencialVisible()"
+              (ngModelChange)="cambiarPrecioReferencial($event)" />
 
             <small class="help">
 
-              Si se registra, debe ser superior al precio final.
-              Se expresa en la moneda base del producto.
+              Opcional. Debe ser superior al precio final.
+              Se mostrará tachado en el catálogo.
 
             </small>
 
           </div>
+
+
+
 
           <div class="form-group">
 
@@ -621,12 +644,11 @@
                 </div>
 
               </td>
-
               <td class="price-cell">
 
                 <strong>
-                  US$ {{ money(p, 'USD') | number:'1.2-2' }}
-                  <span class="price-igv">+ IGV</span>
+                  US$ {{ money(p, 'USD') * 1.18 | number:'1.2-2' }}
+                  <span class="price-igv">Incl. IGV</span>
                 </strong>
 
                 <small>
@@ -635,7 +657,6 @@
                 </small>
 
               </td>
-
               <td>
 
                 <span class="stock" [class.stock-zero]="p.stock === 0">
