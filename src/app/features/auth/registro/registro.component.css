@@ -782,3 +782,47 @@
   }
 
 }
+
+/* ==========================================
+   VALIDACIONES DEL FORMULARIO
+========================================== */
+
+.register-card .form-group input.input-invalid {
+  border-color: #dc2626;
+  background: #fffafa;
+}
+
+.register-card .form-group input.input-invalid:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, .08);
+}
+
+.register-card .form-group input.input-valid {
+  border-color: #16a34a;
+}
+
+.register-card .form-group input.input-valid:focus {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, .08);
+}
+
+.register-card .field-error {
+  display: block;
+  margin-top: 5px;
+  color: #dc2626;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.register-card .form-group input {
+  transition:
+    border-color .2s ease,
+    box-shadow .2s ease,
+    background-color .2s ease;
+}
+
+.register-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}

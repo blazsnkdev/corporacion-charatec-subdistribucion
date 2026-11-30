@@ -1,0 +1,383 @@
+
+/* ==========================================
+   WHATSAPP FLOTANTE CORPORACION CHARATEC
+========================================== */
+
+:host {
+  display: block;
+  font-family: 'Montserrat', Arial, sans-serif;
+}
+
+.whatsapp-widget {
+  position: fixed;
+
+  right: 24px;
+  bottom: 24px;
+
+  z-index: 900;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  gap: 12px;
+
+  max-width: calc(100vw - 32px);
+}
+
+
+/* ==========================================
+   PANEL DE WHATSAPP
+========================================== */
+
+.whatsapp-panel {
+  width: 340px;
+  max-width: 100%;
+
+  max-height: calc(100dvh - 100px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  box-shadow:
+    0 8px 35px rgba(0, 0, 0, .16);
+
+  animation: chat-entrada .2s ease-out;
+}
+
+@keyframes chat-entrada {
+
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+
+/* ==========================================
+   CABECERA
+========================================== */
+
+.chat-header {
+  position: relative;
+
+  flex-shrink: 0;
+
+  padding: 24px 22px;
+
+  background: #20bf60;
+  color: #ffffff;
+
+  text-align: center;
+}
+
+.chat-header h3 {
+  margin: 0 15px 10px;
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.chat-header p {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.chat-close {
+  position: absolute;
+
+  top: 9px;
+  right: 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #ffffff;
+
+  cursor: pointer;
+}
+
+.chat-close:hover {
+  background: rgba(0, 0, 0, .12);
+}
+
+
+/* ==========================================
+   LISTADO DE ASESORES
+========================================== */
+
+.asesores-list {
+  min-height: 0;
+  overflow-y: auto;
+
+  padding: 5px 12px;
+}
+
+.asesor-item {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  padding: 15px 6px;
+
+  color: #334155;
+  text-decoration: none;
+
+  border-bottom: 1px solid #edf0f5;
+
+  transition: background .2s ease;
+}
+
+.asesor-item:last-child {
+  border-bottom: none;
+}
+
+.asesor-item:hover {
+  background: #f0fdf4;
+}
+
+.asesor-item.asesor-disabled {
+  opacity: .65;
+  cursor: default;
+}
+
+.asesor-item.asesor-disabled:hover {
+  background: transparent;
+}
+
+.asesor-pendiente {
+  color: #64748b;
+  font-size: 10px;
+}
+
+
+/* ==========================================
+   FOTOGRAFIA DEL ASESOR
+========================================== */
+
+.asesor-avatar {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 54px;
+  height: 54px;
+
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background: #e8f8ed;
+  color: #168543;
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.asesor-avatar img {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+
+/* ==========================================
+   INFORMACION DEL ASESOR
+========================================== */
+
+.asesor-info {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-width: 0;
+
+  gap: 4px;
+}
+
+.asesor-nombre {
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.asesor-cargo {
+  color: #080c14;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.asesor-horario {
+  color: #475569;
+
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.asesor-whatsapp {
+  flex-shrink: 0;
+
+  color: #20bf60;
+}
+
+
+/* ==========================================
+   FOOTER DEL PANEL
+========================================== */
+
+.chat-footer {
+  flex-shrink: 0;
+
+  padding: 12px;
+
+  border-top: 1px solid #edf0f5;
+
+  background: #f8fafc;
+  color: #94a3b8;
+
+  text-align: center;
+
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+
+/* ==========================================
+   BOTON FLOTANTE
+========================================== */
+
+.whatsapp-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 49px;
+
+  padding: 10px 19px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: #20bf60;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 5px 18px rgba(32, 191, 96, .30);
+
+  transition:
+    background .2s ease,
+    transform .2s ease;
+}
+
+.whatsapp-toggle:hover {
+  background: #16a34a;
+
+  transform: translateY(-2px);
+}
+
+.whatsapp-toggle svg {
+  flex-shrink: 0;
+}
+
+.whatsapp-toggle:focus-visible,
+.chat-close:focus-visible,
+.asesor-item:focus-visible {
+  outline: 2px solid #003bff;
+  outline-offset: 3px;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+  .whatsapp-widget {
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .whatsapp-panel {
+    width: 320px;
+
+    max-width: calc(100vw - 30px);
+  }
+
+  .whatsapp-toggle {
+    min-height: 46px;
+    padding: 10px 14px;
+
+    font-size: 11px;
+  }
+
+  .asesor-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .asesor-item {
+    gap: 10px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .whatsapp-panel {
+    animation: none;
+  }
+
+  .whatsapp-toggle,
+  .asesor-item {
+    transition: none;
+  }
+
+}

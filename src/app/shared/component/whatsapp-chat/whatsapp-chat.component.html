@@ -1,0 +1,225 @@
+
+<div class="whatsapp-widget">
+
+
+  <!-- ======================================
+       PANEL DE ASESORES
+  ======================================= -->
+
+  @if (abierto()) {
+
+    <section
+      id="whatsapp-panel"
+      class="whatsapp-panel"
+      aria-label="Asesores de Corporación Charatec">
+
+
+      <!-- CABECERA -->
+
+      <div class="chat-header">
+
+        <button
+          type="button"
+          class="chat-close"
+          aria-label="Cerrar chat"
+          (click)="cerrarPanel()">
+
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round">
+
+            <path d="m6 6 12 12M18 6 6 18"/>
+
+          </svg>
+
+        </button>
+
+        <h3>Chatea con nosotros</h3>
+
+        <p>
+          Nuestro equipo de Charatec está aquí
+          para ayudarte. Selecciona un asesor.
+        </p>
+
+      </div>
+
+
+      <!-- LISTADO DE ASESORES -->
+
+      <div class="asesores-list">
+
+        @for (asesor of asesores; track asesor.id) {
+
+          <a
+            class="asesor-item"
+            [class.asesor-disabled]="!telefonoValido(asesor)"
+            [attr.href]="telefonoValido(asesor)
+              ? enlaceWhatsApp(asesor)
+              : null"
+            [attr.aria-disabled]="!telefonoValido(asesor)"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="telefonoValido(asesor) && cerrarPanel()">
+
+
+            <!-- FOTOGRAFIA -->
+
+            <div class="asesor-avatar">
+
+              <span>
+
+                {{ asesor.nombre.charAt(0) }}
+
+              </span>
+
+              <img
+                [src]="asesor.imagen"
+                [alt]="asesor.nombre"
+                (error)="ocultarImagen($event)"
+              />
+
+            </div>
+
+
+            <!-- INFORMACION -->
+
+            <div class="asesor-info">
+
+              <span class="asesor-nombre">
+
+                {{ asesor.nombre }}
+
+              </span>
+
+              <strong class="asesor-cargo">
+
+                {{ asesor.cargo }}
+
+              </strong>
+
+              <small class="asesor-horario">
+
+                Atención: {{ asesor.horario }}
+
+              </small>
+
+              @if (!telefonoValido(asesor)) {
+
+                <small class="asesor-pendiente">
+                  Contacto no disponible
+                </small>
+
+              }
+
+            </div>
+
+
+            <!-- ICONO WHATSAPP -->
+
+            <svg
+              class="asesor-whatsapp"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+
+              <path d="M21 11.5a9 9 0 0 1-9 9
+                9.5 9.5 0 0 1-4-.9L3 21
+                l1.4-4.6A9 9 0 1 1 21 11.5z"/>
+
+              <path d="M8 8c0 4 4 8 8 8l1-3
+                -3-1-1 1-2-2 1-1-1-3z"/>
+
+            </svg>
+
+          </a>
+
+        }
+
+      </div>
+
+      <div class="chat-footer">
+
+        CORPORACIÓN CHARATEC
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- ======================================
+       BOTON FLOTANTE
+  ======================================= -->
+
+  <button
+    type="button"
+    class="whatsapp-toggle"
+    [attr.aria-expanded]="abierto()"
+    [attr.aria-controls]="abierto()
+      ? 'whatsapp-panel'
+      : null"
+    [attr.aria-label]="abierto()
+      ? 'Cerrar atención por WhatsApp'
+      : 'Abrir atención por WhatsApp'"
+    (click)="alternarPanel()">
+
+    @if (abierto()) {
+
+      <svg
+        width="25"
+        height="25"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round">
+
+        <path d="m6 6 12 12M18 6 6 18"/>
+
+      </svg>
+
+    } @else {
+
+      <svg
+        width="27"
+        height="27"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M21 11.5a9 9 0 0 1-9 9
+          9.5 9.5 0 0 1-4-.9L3 21
+          l1.4-4.6A9 9 0 1 1 21 11.5z"/>
+
+        <path d="M8 8c0 4 4 8 8 8l1-3
+          -3-1-1 1-2-2 1-1-1-3z"/>
+
+      </svg>
+
+    }
+
+    <span>
+
+      {{ abierto()
+        ? 'Cerrar chat'
+        : 'Hola, ¿Necesitas ayuda?' }}
+
+    </span>
+
+  </button>
+
+</div>

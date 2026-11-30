@@ -208,56 +208,209 @@ export class RegistroComponent {
 
   }
 
-  // ==========================================
-  // VALIDAR ENTRADA RUC
-  // ==========================================
+// ==========================================
+// VALIDAR ENTRADAS DEL FORMULARIO
+// ==========================================
 
-  validarEntradaRuc(valor: string): void {
+validarEntradaRuc(event: Event): void {
 
-    let ruc = valor.replace(/\D/g, '');
+  const input = event.target as HTMLInputElement;
 
-    // Primer digito: 1 o 2.
+  let valor = input.value.replace(/\D/g, '');
 
-    if (ruc && !/^[12]/.test(ruc)) {
+  // PRIMER DIGITO: SOLO 1 O 2
 
-      ruc = '';
+  if (valor.length >= 1 && !/^[12]/.test(valor)) {
 
-    }
-
-    // Prefijo obligatorio: 10 o 20.
-
-    if (
-      ruc.length >= 2 &&
-      !/^(10|20)/.test(ruc)
-    ) {
-
-      ruc = ruc.charAt(0);
-
-    }
-
-    this.ruc = ruc.slice(0, 11);
+    valor = '';
 
   }
 
-  // ==========================================
-  // VALIDAR ENTRADA CELULAR
-  // ==========================================
+  // SEGUNDO DIGITO: OBLIGATORIAMENTE 0
 
-  validarEntradaCelular(
-    valor: string
-  ): void {
+  if (
+    valor.length >= 2 &&
+    !/^(10|20)/.test(valor)
+  ) {
 
-    let phone = valor.replace(/\D/g, '');
-
-    if (phone && !phone.startsWith('9')) {
-
-      phone = '';
-
-    }
-
-    this.phone = phone.slice(0, 9);
+    valor = valor.charAt(0);
 
   }
+
+  // MAXIMO 11 DIGITOS
+
+  this.ruc = valor.slice(0, 11);
+
+  input.value = this.ruc;
+
+}
+
+validarEntradaCelular(event: Event): void {
+
+  const input = event.target as HTMLInputElement;
+
+  this.phone = input.value
+    .replace(/\D/g, '')
+    .slice(0, 9);
+
+  input.value = this.phone;
+
+}
+
+validarEntradaEmpresa(event: Event): void {
+
+  const input = event.target as HTMLInputElement;
+
+  this.company = input.value
+    .replace(/[^\p{L}\p{M} .&'()-]/gu, '')
+    .slice(0, 150);
+
+  input.value = this.company;
+
+}
+
+validarEntradaNombre(
+  event: Event,
+  campo: 'firstName' | 'lastName'
+): void {
+
+  const input = event.target as HTMLInputElement;
+
+  const valor = input.value
+    .replace(/[^\p{L}\p{M} '-]/gu, '')
+    .slice(0, 100);
+
+  this[campo] = valor;
+
+  input.value = valor;
+
+}
+
+
+// ==========================================
+// VALIDACIONES INDIVIDUALES
+// ==========================================
+
+rucValido(): boolean {
+
+  return (
+    /^(10|20)\d{9}$/.test(this.ruc) &&
+    validarRuc(this.ruc)
+  );
+
+}
+
+empresaValida(): boolean {
+
+  return (
+    this.company.trim().length >= 2 &&
+    /\p{L}/u.test(this.company) &&
+    /^[\p{L}\p{M} .&'()-]+$/u.test(this.company)
+  );
+
+}
+
+nombreValido(valor: string): boolean {
+
+  return (
+    valor.trim().length >= 2 &&
+    /\p{L}/u.test(valor) &&
+    /^[\p{L}\p{M} '-]+$/u.test(valor)
+  );
+
+}
+
+celularValido(): boolean {
+
+  return /^9\d{8}$/.test(this.phone);
+
+}
+
+correoValido(): boolean {
+
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    .test(this.email.trim());
+
+}
+
+passwordValida(): boolean {
+
+  return this.password.length >= 8;
+
+}
+
+confirmacionValida(): boolean {
+
+  return (
+    this.passwordValida() &&
+    this.password === this.confirmPassword
+  );
+
+}
+
+
+// ==========================================
+// MENSAJE DE VALIDACION RUC
+// ==========================================
+
+mensajeRuc(): string {
+
+  if (
+    this.ruc.length >= 2 &&
+    !/^(10|20)/.test(this.ruc)
+  ) {
+
+    return 'El RUC debe comenzar con 10 o 20.';
+
+  }
+
+  if (this.ruc.length !== 11) {
+
+    return 'El RUC debe contener 11 dígitos.';
+
+  }
+
+  if (!validarRuc(this.ruc)) {
+
+    return 'Ingresa un número de RUC válido.';
+
+  }
+
+  return '';
+
+}
+
+
+// ==========================================
+// VALIDAR FORMULARIO COMPLETO
+// ==========================================
+
+formularioValido(): boolean {
+
+  const datosValidos = this.esEmpresa()
+
+    ? this.rucValido() &&
+      this.empresaValida()
+
+    : this.nombreValido(this.firstName) &&
+      this.nombreValido(this.lastName);
+
+  return (
+
+    datosValidos &&
+
+    this.celularValido() &&
+
+    this.correoValido() &&
+
+    this.passwordValida() &&
+
+    this.confirmacionValida()
+
+  );
+
+}
+
 
   // ==========================================
   // VALIDAR FORMULARIO
@@ -354,11 +507,15 @@ export class RegistroComponent {
 
   async registrar(): Promise<void> {
 
-    if (this.busy() || this.success()) {
+if (
+  this.busy() ||
+  this.success() ||
+  !this.formularioValido()
+) {
 
-      return;
+  return;
 
-    }
+}
 
     this.busy.set(true);
 
@@ -368,9 +525,7 @@ export class RegistroComponent {
 
     try {
 
-      // VALIDAR DATOS
 
-      this.validarFormulario();
 
       // REGISTRAR SEGUN TIPO DE CUENTA
 
