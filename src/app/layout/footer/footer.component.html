@@ -146,6 +146,12 @@
           <a routerLink="/admin/distribuidores">
             Gestión de distribuidores
           </a>
+          <a routerLink="/admin/clientes">
+            Gestión de clientes
+          </a>
+          <a routerLink="/admin/sorteos">
+            Gestión de sorteos
+          </a>
 
           }
 
@@ -204,8 +210,8 @@
           <div class="social-links">
 
             <!-- FACEBOOK -->
-            <a href="https://www.facebook.com/p/Charatec-100063862340094/?locale=es_LA" aria-label="Facebook"
-              target="_blank" rel="noopener noreferrer" class="social-icon">
+            <a href="https://www.facebook.com/profile.php?id=61569069643398" aria-label="Facebook" target="_blank"
+              rel="noopener noreferrer" class="social-icon">
 
               <svg viewBox="0 0 24 24" aria-hidden="true">
 
@@ -230,8 +236,8 @@
             </a>
 
             <!-- TIKTOK -->
-            <a href="https://www.tiktok.com/@charateceirl" aria-label="TikTok" target="_blank" rel="noopener noreferrer"
-              class="social-icon">
+            <a href="https://www.tiktok.com/@corporacioncharatec" aria-label="TikTok" target="_blank"
+              rel="noopener noreferrer" class="social-icon">
 
               <svg viewBox="0 0 24 24" aria-hidden="true">
 
@@ -315,7 +321,5 @@
 
 </footer>
 
-<app-payment-popup
-  [method]="paymentMethod()"
-  (closed)="cerrarPago()">
+<app-payment-popup [method]="paymentMethod()" (closed)="cerrarPago()">
 </app-payment-popup>

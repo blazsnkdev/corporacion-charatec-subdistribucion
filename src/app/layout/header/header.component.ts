@@ -197,289 +197,107 @@ export class HeaderComponent {
   // MENU DINAMICO SEGUN EL ROL
   // ==========================================
 
+  readonly menuItems = computed<NavItem[]>(() => {
+    const auth = this.authService;
 
-// ==========================================
-// MENU DINAMICO SEGUN EL ROL
-// ==========================================
+    if (!auth.ready()) {
+      return [];
+    }
 
-readonly menuItems = computed<NavItem[]>(() => {
-
-  const auth = this.authService;
-
-  // ESPERAR LA AUTENTICACION
-
-  if (!auth.ready()) {
-    return [];
-  }
-
-
-  // ========================================
-  // USUARIO SIN SESION
-  // ========================================
-
-  if (!auth.autenticado()) {
-
-    return [
-
-      {
-        id: 'sorteos',
-        label: 'Sorteos',
-        route: '/sorteos',
-        icon: 'gift'
-      },
-
-      {
-        id: 'login',
-        label: 'Iniciar sesión',
-        route: '/login',
-        icon: 'login',
-        exact: true
-      },
-
-      {
-        id: 'registro',
-        label: 'Crear cuenta',
-        route: '/registro',
-        icon: 'user-plus',
-        exact: true
-      }
-
-    ];
-
-  }
-
-
-  // ========================================
-  // CUENTAS BLOQUEADAS O SIN PERFIL
-  // ========================================
-
-  if (
-    auth.bloqueado() ||
-    auth.sinPerfil()
-  ) {
-
-    return [];
-
-  }
-
-
-  // ========================================
-  // ADMINISTRADOR
-  // ========================================
-
-  if (auth.admin()) {
-
-    return [
-
-      // CATALOGO
-
-      {
-        id: 'catalogo',
-        label: 'Catálogo',
-        icon: 'package',
-
-        children: [
-
-          {
-            label: 'Ver catálogo',
-            route: '/catalogo',
-            icon: 'grid'
-          },
-
-          {
-            label: 'Productos y stock',
-            route: '/admin/productos',
-            icon: 'package'
-          }
-
-        ]
-
-      },
-
-
-      // USUARIOS
-
-      {
-        id: 'usuarios',
-        label: 'Usuarios',
-        icon: 'users',
-
-        children: [
-
-          {
-            label: 'Distribuidores',
-            route: '/admin/distribuidores',
-            icon: 'building'
-          },
-
-          {
-            label: 'Clientes particulares',
-            route: '/admin/clientes',
-            icon: 'user'
-          }
-
-        ]
-
-      },
-
-
-      // SORTEOS
-
-      {
-        id: 'sorteos',
-        label: 'Sorteos',
-        icon: 'gift',
-
-        children: [
-
-          {
-            label: 'Ver sorteos',
-            route: '/sorteos',
-            icon: 'gift'
-          },
-
-          {
-            label: 'Administrar sorteos',
-            route: '/admin/sorteos',
-            icon: 'clipboard'
-          }
-
-        ]
-
-      },
-
-
-      // CONFIGURACION
-
-      {
-        id: 'configuracion',
-        label: 'Configuración',
-        icon: 'settings',
-
-        children: [
-
-          {
-            label: 'Tipo de cambio',
-            route: '/admin/tipo-cambio',
-            icon: 'exchange'
-          }
-
-        ]
-
-      }
-
-    ];
-
-  }
-
-
-  // ========================================
-  // CLIENTE EMPRESA
-  // ========================================
-
-  if (auth.distributor()) {
-
-
-    // DISTRIBUIDOR APROBADO
-
-    if (auth.allowed()) {
-
+    // USUARIO SIN SESION
+    if (!auth.autenticado()) {
       return [
+        {
+          id: 'login',
+          label: 'Iniciar sesión',
+          route: '/login',
+          icon: 'login',
+          exact: true
+        },
+        {
+          id: 'registro',
+          label: 'Crear cuenta',
+          route: '/registro',
+          icon: 'user-plus',
+          exact: true
+        }
+      ];
+    }
 
+    // CUENTAS BLOQUEADAS O SIN PERFIL
+    if (auth.bloqueado() || auth.sinPerfil()) {
+      return [];
+    }
+
+    // ADMINISTRADOR
+    if (auth.admin()) {
+      return [
         {
           id: 'catalogo',
           label: 'Catálogo',
-          route: '/catalogo',
-          icon: 'package'
-        },
-
-        {
-          id: 'sorteos',
-          label: 'Sorteos',
-          icon: 'gift',
-
+          icon: 'package',
           children: [
-
-            {
-              label: 'Ver sorteos',
-              route: '/sorteos',
-              icon: 'gift'
-            },
-
-            {
-              label: 'Mis participaciones',
-              route: '/mis-participaciones',
-              icon: 'clipboard'
-            }
-
+            { label: 'Ver catálogo', route: '/catalogo', icon: 'grid' },
+            { label: 'Productos y stock', route: '/admin/productos', icon: 'package' }
           ]
-
-        }
-
-      ];
-
-    }
-
-
-    // DISTRIBUIDOR PENDIENTE
-
-    if (auth.pendiente()) {
-
-      return [
+        },
+        {
+          id: 'usuarios',
+          label: 'Usuarios',
+          icon: 'users',
+          children: [
+            { label: 'Distribuidores', route: '/admin/distribuidores', icon: 'building' },
+            { label: 'Clientes particulares', route: '/admin/clientes', icon: 'user' }
+          ]
+        },
+        // SORTEOS
 
         {
           id: 'sorteos',
           label: 'Sorteos',
-          route: '/sorteos',
-          icon: 'gift'
+          route: '/admin/sorteos',
+          icon: 'gift',
+          exact: true
         },
-
         {
-          id: 'estado-cuenta',
-          label: 'Estado de mi cuenta',
-          route: '/pendiente',
-          icon: 'user'
+          id: 'configuracion',
+          label: 'Configuración',
+          icon: 'settings',
+          children: [
+            { label: 'Tipo de cambio', route: '/admin/tipo-cambio', icon: 'exchange' }
+          ]
         }
-
       ];
-
     }
 
-  }
-
-
-  // ========================================
-  // CLIENTE PARTICULAR
-  // ========================================
-
-  if (
-    auth.customer() &&
-    auth.puedeParticipar()
-  ) {
-
-    return [
-
-      {
-        id: 'sorteos',
-        label: 'Sorteos',
-        route: '/sorteos',
-        icon: 'gift'
-      },
-
-      {
-        id: 'participaciones',
-        label: 'Mis participaciones',
-        route: '/mis-participaciones',
-        icon: 'clipboard'
+    // CLIENTE EMPRESA
+    if (auth.distributor()) {
+      if (auth.allowed()) {
+        return [
+          {
+            id: 'catalogo',
+            label: 'Catálogo',
+            route: '/catalogo',
+            icon: 'package'
+          }
+        ];
       }
 
-    ];
+      if (auth.pendiente()) {
+        return [
+          {
+            id: 'estado-cuenta',
+            label: 'Estado de mi cuenta',
+            route: '/pendiente',
+            icon: 'user'
+          }
+        ];
+      }
+    }
 
-  }
-
-  return [];
-
-});
+    // Los clientes particulares ya no tienen opciones de sorteos.
+    return [];
+  });
 
 
 

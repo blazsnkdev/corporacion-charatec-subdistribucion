@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import {
@@ -19,8 +18,6 @@ import { adminGuard } from './core/guards/admin.guard';
 import { distributorGuard } from './core/guards/distributor.guard';
 
 import { pendingGuard } from './core/guards/pending.guard';
-
-import { customerGuard } from './core/guards/customer.guard';
 
 
 // ==========================================
@@ -111,45 +108,6 @@ export const routes: Routes = [
 
 
       // ====================================
-      // SORTEOS PUBLICOS
-      // ====================================
-
-      {
-        path: 'sorteos',
-
-        loadComponent: () =>
-          import(
-            './features/sorteos/listado/sorteos.component'
-          ).then(m => m.SorteosComponent)
-      },
-
-      {
-        path: 'sorteos/:id',
-
-        loadComponent: () =>
-          import(
-            './features/sorteos/detalle/sorteo-detalle.component'
-          ).then(m => m.SorteoDetalleComponent)
-      },
-
-
-      // ====================================
-      // MIS PARTICIPACIONES
-      // ====================================
-
-      {
-        path: 'mis-participaciones',
-
-        canActivate: [customerGuard],
-
-        loadComponent: () =>
-          import(
-            './features/sorteos/mis-participaciones/mis-participaciones.component'
-          ).then(m => m.MisParticipacionesComponent)
-      },
-
-
-      // ====================================
       // ADMINISTRACION
       // ====================================
 
@@ -219,46 +177,17 @@ export const routes: Routes = [
           },
 
 
-          // ADMINISTRACION DE SORTEOS
+          // ====================================
+          // NUEVO PANEL DE SORTEOS
+          // ====================================
 
           {
             path: 'sorteos',
 
             loadComponent: () =>
               import(
-                './features/admin/sorteos/sorteos-admin.component'
-              ).then(m => m.SorteosAdminComponent)
-          },
-
-
-          // DETALLE ADMINISTRATIVO DEL SORTEO
-{
-  path: 'sorteos/:id/ruleta',
-
-  loadComponent: () =>
-    import(
-      './features/admin/sorteos/ruleta/ruleta.component'
-    ).then(m => m.RuletaComponent)
-},
-          {
-            path: 'sorteos/:id',
-
-            loadComponent: () =>
-              import(
-                './features/admin/sorteos/detalle/sorteo-admin-detalle.component'
-              ).then(m => m.SorteoAdminDetalleComponent)
-          },
-
-
-          // ADMINISTRACION DE SOLICITUDES
-
-          {
-            path: 'solicitudes',
-
-            loadComponent: () =>
-              import(
-                './features/admin/solicitudes/solicitudes.component'
-              ).then(m => m.SolicitudesComponent)
+                './features/admin/sorteos/sorteos.component'
+              ).then(m => m.SorteosComponent)
           },
 
 

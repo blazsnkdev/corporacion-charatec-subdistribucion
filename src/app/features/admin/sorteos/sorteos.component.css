@@ -1,0 +1,831 @@
+:host {
+  display: block;
+  --azul: #0735ed;
+  --azul-hover: #052ac4;
+  --fondo: #f1f3f7;
+  --borde: #e2e6ed;
+  --texto: #253044;
+  --plomo: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================
+   CONTENEDOR GENERAL
+========================================== */
+
+.sorteos-page {
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 24px;
+  color: var(--texto);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: var(--plomo);
+  font-size: 13px;
+}
+
+
+/* ==========================================
+   BOTONES GENERALES
+========================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 41px;
+  padding: 10px 17px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--azul);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--azul-hover);
+}
+
+.btn-secondary {
+  background: #f1f4f9;
+  color: #334155;
+  border-color: var(--borde);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e5eaf2;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================
+   PANEL DE CONFIGURACION
+========================================== */
+
+.config-panel {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 160px;
+  align-items: end;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 41px;
+  padding: 9px 12px;
+  background: #fff;
+  border: 1px solid #d8dee8;
+  border-radius: 7px;
+  color: var(--texto);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px #0735ed10;
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+  background: #f5f6f8;
+}
+
+.input-action {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.input-action input {
+  min-width: 0;
+}
+
+.file-hidden {
+  display: none;
+}
+
+
+/* ==========================================
+   BOTON IMPORTAR EXCEL
+========================================== */
+
+.btn-excel {
+  width: 100%;
+  background: #16803c;
+  color: #fff;
+}
+
+.btn-excel:hover:not(:disabled) {
+  background: #116630;
+}
+
+
+/* ==========================================
+   ISLA DE PARTICIPANTES
+========================================== */
+
+.participantes-isla {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 80px;
+  padding: 12px;
+  background: #edf2ff;
+  border: 1px solid #dce5ff;
+  border-radius: 10px;
+}
+
+.participantes-isla span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #52648c;
+}
+
+.participantes-isla strong {
+  color: var(--azul);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.config-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 13px;
+}
+
+.btn-delete {
+  background: transparent;
+  border: none;
+  color: #dc2626;
+  font-size: 12px;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.btn-delete:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+
+/* ==========================================
+   PANEL PRINCIPAL DE RULETA
+========================================== */
+
+.ruleta-panel {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.ruleta-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-bottom: 16px;
+  padding: 0 45px;
+}
+
+.ruleta-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.btn-fullscreen {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f6fa;
+  color: #475569;
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.btn-fullscreen:hover {
+  background: #e9edf5;
+}
+
+
+/* ==========================================
+   RULETA CENTRADA
+========================================== */
+
+.ruleta-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 17px 0;
+}
+
+.ruleta-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 530px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.ruleta-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 10px #00000015);
+}
+
+
+/* ==========================================
+   FLECHA SUPERIOR FIJA
+========================================== */
+
+.ruleta-flecha {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 32px;
+  height: 40px;
+  background: #253044;
+  transform: translateX(-50%);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    50% 100%
+  );
+  z-index: 5;
+  filter: drop-shadow(0 3px 2px #00000030);
+}
+
+
+/* ==========================================
+   IMAGEN CIRCULAR CENTRAL FIJA
+========================================== */
+
+.ruleta-centro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 23%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #e2e8f0;
+  box-shadow: 0 3px 12px #00000025;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ruleta-centro img {
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  object-fit: contain;
+  border-radius: 50%;
+  user-select: none;
+}
+
+
+/* ==========================================
+   BOTON GIRAR RULETA
+========================================== */
+
+.ruleta-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.btn-girar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 230px;
+  padding: 15px 28px;
+  background: var(--azul);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-girar:hover:not(:disabled) {
+  background: var(--azul-hover);
+  transform: translateY(-1px);
+}
+
+.btn-girar:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.duracion-info {
+  color: var(--plomo);
+  font-size: 12px;
+}
+
+.tiempo-restante {
+  color: var(--azul);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruleta-empty {
+  padding: 12px;
+  text-align: center;
+  color: var(--plomo);
+  font-size: 13px;
+}
+
+
+/* ==========================================
+   LISTADO DE PARTICIPANTES
+========================================== */
+
+.participantes-panel {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.participantes-header {
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.participantes-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.participantes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.participante-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 47px;
+  padding: 10px 12px;
+  background: #f5f7fa;
+  border: 1px solid #edf0f5;
+  border-radius: 6px;
+}
+
+.participante-numero {
+  min-width: 28px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.participante-nombre {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.participantes-empty {
+  color: var(--plomo);
+  font-size: 13px;
+  text-align: center;
+  padding: 25px;
+}
+
+
+/* ==========================================
+   POPUPS GENERALES
+========================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px);
+  padding: 20px;
+  z-index: 10000;
+}
+
+.modal-crear {
+  width: 100%;
+  max-width: 450px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 13px;
+  box-shadow: 0 15px 50px #00000030;
+  animation: modalEntrada 0.25s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--plomo);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+
+/* ==========================================
+   POPUP MEDIANO DEL GANADOR
+========================================== */
+
+.ganador-overlay {
+  z-index: 10001;
+}
+
+.modal-ganador {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 35px 28px;
+  background: #fff;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 20px 60px #00000030;
+  animation: ganadorEntrada 0.4s ease;
+}
+
+.ganador-trofeo {
+  font-size: 65px;
+  margin-bottom: 12px;
+}
+
+.modal-ganador h2 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #253044;
+}
+
+.ganador-etiqueta {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 18px;
+}
+
+.ganador-nombre {
+  font-size: clamp(21px, 4vw, 28px);
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--azul);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  margin-bottom: 26px;
+}
+
+.modal-ganador .btn {
+  min-width: 150px;
+}
+
+@keyframes modalEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ganadorEntrada {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* ==========================================
+   MODO PANTALLA COMPLETA
+========================================== */
+
+.ruleta-panel:fullscreen {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 20px;
+  border: none;
+  border-radius: 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.ruleta-panel:fullscreen .ruleta-header {
+  width: 100%;
+}
+
+.ruleta-panel:fullscreen .ruleta-header h2 {
+  font-size: clamp(20px, 3vw, 32px);
+}
+
+.ruleta-panel:fullscreen .ruleta-wrapper {
+  width: min(75vw, calc(100dvh - 210px));
+  max-width: 850px;
+}
+
+.ruleta-panel:fullscreen .btn-girar {
+  min-width: 260px;
+}
+
+
+/* ==========================================
+   ESTADOS DE CARGA Y ERROR
+========================================== */
+
+.alert-error {
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.loading-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px;
+  margin-bottom: 15px;
+  color: var(--azul);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #dbe5ff;
+  border-top-color: var(--azul);
+  border-radius: 50%;
+  animation: spinner 0.7s linear infinite;
+}
+
+@keyframes spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================
+   FIRMA DEL DESARROLLADOR
+========================================== */
+
+.firma-desarrollador {
+  padding: 14px 2px 0;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a0a5ae;
+}
+
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 1050px) {
+
+  .config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .participantes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}
+
+
+/* ==========================================
+   RESPONSIVE - CELULAR
+========================================== */
+
+@media (max-width: 650px) {
+
+  .sorteos-page {
+    padding: 12px;
+  }
+
+  .page-header h1 {
+    font-size: 23px;
+  }
+
+  .page-header p {
+    font-size: 11px;
+  }
+
+  .page-header .btn {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+
+  .config-panel,
+  .ruleta-panel,
+  .participantes-panel {
+    padding: 15px;
+  }
+
+  .config-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .participantes-isla {
+    min-height: 70px;
+  }
+
+  .ruleta-header h2 {
+    font-size: 16px;
+  }
+
+  .ruleta-wrapper {
+    max-width: 420px;
+  }
+
+  .ruleta-flecha {
+    width: 24px;
+    height: 30px;
+  }
+
+  .ruleta-centro {
+    border-width: 3px;
+  }
+
+  .participantes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .participante-card {
+    padding: 8px;
+    gap: 5px;
+  }
+
+  .participante-numero {
+    min-width: 20px;
+    font-size: 10px;
+  }
+
+  .participante-nombre {
+    font-size: 10px;
+  }
+
+  .modal-ganador {
+    padding: 25px 18px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .modal-crear,
+  .modal-ganador {
+    animation: none;
+  }
+
+}
+.form-group input[readonly] {
+  background: #f5f7fa;
+  color: #253044;
+  font-weight: 600;
+  cursor: default;
+}

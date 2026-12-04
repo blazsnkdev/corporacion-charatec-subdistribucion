@@ -14,15 +14,18 @@
     "@angular/platform-browser": "^20.3.0",
     "@angular/router": "^20.3.0",
     "@supabase/supabase-js": "^2.49.0",
+    "canvas-confetti": "^1.9.4",
     "rxjs": "~7.8.0",
     "spin-wheel": "^5.0.2",
     "tslib": "^2.8.0",
+    "xlsx": "^0.18.5",
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
     "@angular/build": "^20.3.0",
     "@angular/cli": "^20.3.0",
     "@angular/compiler-cli": "^20.3.0",
+    "@types/canvas-confetti": "^1.9.0",
     "typescript": "~5.9.2"
   }
 }
