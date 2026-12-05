@@ -1351,5 +1351,87 @@ export class SorteosComponent
     );
 
   }
+  // ==========================================
+// LIMPIAR RULETA Y ELIMINAR PARTICIPANTES
+// ==========================================
+
+async limpiarRuleta(): Promise<void> {
+
+  if (this.ocupado()) return;
+
+  const sorteo = this.sorteoActual();
+
+  if (!sorteo) return;
+
+  if (!this.totalParticipantes()) return;
+
+  this.procesando.set(true);
+
+  try {
+
+    const confirmar =
+      await this.popupService.confirm(
+
+        '¿Limpiar ruleta?',
+
+        `Se eliminarán permanentemente los ${
+          this.totalParticipantes()
+        } participantes de este sorteo.`,
+
+        'Limpiar ruleta'
+
+      );
+
+    if (!confirmar) return;
+
+    // ELIMINAR REGISTROS DE SUPABASE
+
+    await this.sorteosService.limpiarParticipantes(
+      sorteo.id
+    );
+
+    // REINICIAR ESTADOS
+
+    this.participantes.set([]);
+
+    this.ganador.set(null);
+
+    this.mostrarGanador.set(false);
+
+    this.tiempoRestante.set(0);
+
+    this.mensajeError.set('');
+
+    this.rotacion = 0;
+
+    // REDIBUJAR RULETA VACIA
+
+    this.dibujarRuleta();
+
+    await this.popupService.success(
+
+      'Ruleta limpia',
+
+      'Todos los participantes fueron eliminados correctamente.'
+
+    );
+
+  } catch (error) {
+
+    await this.popupService.error(
+
+      'Error al limpiar ruleta',
+
+      this.obtenerError(error)
+
+    );
+
+  } finally {
+
+    this.procesando.set(false);
+
+  }
+
+}
 
 }

@@ -829,3 +829,35 @@ button:disabled {
   font-weight: 600;
   cursor: default;
 }
+
+/* ==========================================
+   BOTON LIMPIAR RULETA
+========================================== */
+
+.btn-limpiar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-limpiar:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.btn-limpiar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
