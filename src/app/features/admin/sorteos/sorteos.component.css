@@ -1009,3 +1009,50 @@ button:disabled {
   }
 
 }
+/* ==========================================
+   HOVER SUAVE DE BOTONES
+========================================== */
+
+.config-panel .btn {
+  transition: box-shadow 0.2s ease;
+}
+
+
+/* GUARDAR - PLOMO */
+
+.config-panel .btn-guardar:hover:not(:disabled) {
+  background: #edf0f5;
+  border-color: #dce1e8;
+  color: #334155;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+
+/* IMPORTAR - VERDE */
+
+.config-panel .btn-importar:hover:not(:disabled) {
+  background: #16803c;
+  border-color: #16803c;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(22, 128, 60, 0.30);
+}
+
+
+/* LIMPIAR - AZUL */
+
+.config-panel .btn-limpiar:hover:not(:disabled) {
+  background: #0735ed;
+  border-color: #0735ed;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(7, 53, 237, 0.30);
+}
+
+
+/* ELIMINAR - ROJO */
+
+.config-panel .btn-eliminar:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.30);
+}
