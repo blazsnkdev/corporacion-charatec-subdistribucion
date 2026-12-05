@@ -91,3 +91,27 @@ a {
 ::-webkit-scrollbar-thumb:hover {
   background: #8494ac;
 }
+
+/* ==========================================
+   TIPOGRAFIA GLOBAL - POPPINS
+========================================== */
+
+:root {
+  --font-family: 'Poppins', sans-serif;
+}
+
+html,
+body {
+  font-family: var(--font-family);
+}
+
+body *:not(i):not(svg):not(svg *) {
+  font-family: var(--font-family) !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-family);
+}
