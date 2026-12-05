@@ -861,3 +861,151 @@ button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* ==========================================
+   NUEVO PANEL DE CONFIGURACION
+========================================== */
+
+.config-panel {
+  padding: 18px 20px;
+  border-radius: 10px;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1.7fr)
+    minmax(190px, 1fr)
+    auto;
+
+  align-items: end;
+  gap: 15px;
+}
+
+.config-panel .form-group {
+  gap: 7px;
+}
+
+.config-panel .form-group label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.config-panel .form-group input {
+  height: 38px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+
+/* ACCIONES EN UNA SOLA FILA */
+
+.acciones-sorteo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+
+/* ESTILO UNIFORME DE BOTONES */
+
+.config-panel .btn {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.config-panel .btn svg {
+  flex-shrink: 0;
+}
+
+
+/* GUARDAR - PLOMO */
+
+.config-panel .btn-guardar {
+  background: #edf0f5;
+  border: 1px solid #dce1e8;
+  color: #334155;
+}
+
+.config-panel .btn-guardar:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #64748b;
+  color: #334155;
+}
+
+
+/* IMPORTAR - VERDE */
+
+.config-panel .btn-importar {
+  background: #16803c;
+  border: 1px solid #16803c;
+  color: #ffffff;
+}
+
+.config-panel .btn-importar:hover:not(:disabled) {
+  background: #ffffff;
+  color: #16803c;
+}
+
+
+/* LIMPIAR - AZUL CORPORATIVO */
+
+.config-panel .btn-limpiar {
+  background: #0735ed;
+  border: 1px solid #0735ed;
+  color: #ffffff;
+}
+
+.config-panel .btn-limpiar:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #0735ed;
+  color: #0735ed;
+}
+
+
+/* ELIMINAR - ROJO */
+
+.config-panel .btn-eliminar {
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+}
+
+.config-panel .btn-eliminar:hover:not(:disabled) {
+  background: #ffffff;
+  color: #dc2626;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+
+  .config-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .acciones-sorteo {
+    flex-wrap: wrap;
+  }
+
+}
+
+@media (max-width: 650px) {
+
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones-sorteo .btn {
+    flex: 1;
+  }
+
+}
