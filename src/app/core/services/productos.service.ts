@@ -41,6 +41,26 @@ export interface ResultadoImportacion {
   actualizados: number;
 
 }
+export interface PrecioExportado {
+  id: number;
+  name: string;
+  part_number: string;
+  currency: 'USD' | 'PEN';
+  price: number;
+  modo: 'AUTOMATICO' | 'MANUAL';
+  purchase_cost: number | null;
+  profit_percentage: number | null;
+  snapshot: string;
+}
+export interface CambioPrecio {
+  id: number;
+  modo: 'AUTOMATICO' | 'MANUAL';
+  currency: 'USD' | 'PEN';
+  purchase_cost: number | null;
+  profit_percentage: number | null;
+  manual: number | null;
+  snapshot: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -146,6 +166,19 @@ async obtenerPorId(id: number): Promise<Product> {
     }
 
   }
+  async exportarPrecios(): Promise<PrecioExportado[]> {
+  const {data,error} = await this.db.rpc('exportar_precios_excel');
+  if (error) throw error;
+  if (!Array.isArray(data)) throw new Error('Respuesta inválida.');
+  return data as PrecioExportado[];
+}
+
+async actualizarPrecios(filas: CambioPrecio[], rate: number): Promise<number> {
+  const {data,error} = await this.db.rpc('actualizar_precios_excel', {p_filas: filas,p_rate: rate});
+  if (error) throw error;
+  return Number(data);
+}
+
 
   // =====================================
   // SUBIR IMAGEN
@@ -513,3 +546,5 @@ async importarExcel(
   }
 
 }
+
+

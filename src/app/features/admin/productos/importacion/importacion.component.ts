@@ -1,687 +1,102 @@
 import { Component, EventEmitter, Input, Output, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Workbook, Cell } from 'exceljs';
-import { ProductosService, ProductoImportacion } from '../../../../core/services/productos.service';
+import { ProductosService, PrecioExportado, CambioPrecio } from '../../../../core/services/productos.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { PopupService } from '../../../../core/services/popup.service';
 import { Product } from '../../../../core/models/product.model';
 import { calcularPrecioVenta, IGV } from '../../../../shared/utils/price.utils';
-
-const HEADERS = ['NOMBRE DEL ARTICULO', 'PART NUMBER', 'CATEGORIA', 'MARCA', 'STOCK', 'COSTO USD SIN IGV', 'COSTO USD CON IGV', 'GANANCIA %', 'COSTO PEN CON IGV', 'VENTA USD CON IGV', 'VENTA PEN CON IGV','CARACTERISTICAS'];
-@Component({ selector: 'app-importacion', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './importacion.component.html', styleUrl: './importacion.component.css' })
+const HEADERS = ['ID','ARTICULO','PART NUMBER','MODO','MONEDA','COMPRA USD SIN IGV','GANANCIA %','PRECIO MANUAL IGV','VENTA USD IGV','VENTA PEN IGV','VERSION','TIPO DE CAMBIO'];
+interface Vista { cambio: CambioPrecio; nombre: string; pn: string; antes: number; usd: number; pen: number; }
+@Component({selector:'app-importacion',standalone:true,imports:[CommonModule],templateUrl:'./importacion.component.html',styleUrl:'./importacion.component.css'})
 export class ImportacionComponent {
-  @Input({ required: true }) productos: Product[] = [];
-  @Input({ required: true }) rate = 0;
+  @Input({required:true}) productos: Product[] = []; // Mantiene compatibilidad con el padre.
+  @Input({required:true}) rate = 0;
   @Output() cerrar = new EventEmitter<void>();
   @Output() importado = new EventEmitter<void>();
   private readonly service = inject(ProductosService);
   private readonly auth = inject(AuthService);
   private readonly popup = inject(PopupService);
   readonly busy = signal(false);
-  readonly filas = signal<ProductoImportacion[]>([]);
+  readonly filas = signal<Vista[]>([]);
   readonly errores = signal<string[]>([]);
+  readonly iguales = signal(0);
   readonly archivo = signal('');
   readonly pagina = signal(1);
-  readonly existentes = computed(() => this.filas().filter(p => this.existe(p)).length);
-  readonly nuevos = computed(() => this.filas().length - this.existentes());
-  readonly visibles = computed(() => this.filas().slice((this.pagina() - 1) * 20, this.pagina() * 20));
-  readonly paginas = computed(() => Math.max(1, Math.ceil(this.filas().length / 20)));
-  anterior(): void { if (this.pagina() > 1) this.pagina.update(p => p - 1); }
-  siguiente(): void { if (this.pagina() < this.paginas()) this.pagina.update(p => p + 1); }
-  existe(p: ProductoImportacion): boolean { return this.productos.some(x => (x.part_number ?? '').trim().toUpperCase() === p.part_number); }
-  venta(p: ProductoImportacion): number { return calcularPrecioVenta(p.purchase_cost, p.profit_percentage) * (1 + IGV); }
-  private normal(t: string): string { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase().replace(/\s+/g, ' '); }
-  private valor(cell: Cell): unknown { const v = cell.value; if (v && typeof v === 'object' && 'formula' in v) return v.result; if (v && typeof v === 'object' && 'sharedFormula' in v) return v.result; return v; }
-  private texto(cell: Cell): string { const v = this.valor(cell); if (typeof v !== 'string' && typeof v !== 'number') return ''; return String(v).trim(); }
-  private numero(cell: Cell): number { const v = this.valor(cell); if (typeof v === 'number') return v; if (typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim())) return Number(v); return NaN; }
-  private centavos(v: number): boolean { return Number.isFinite(v) && Math.abs(v - Math.round(v * 100) / 100) < 1e-8; }
-
-
-
-
-async leer(event: Event): Promise<void> {
-
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-
-  input.value = '';
-
-  if (!file || this.busy()) return;
-
-  this.filas.set([]);
-  this.errores.set([]);
-  this.pagina.set(1);
-  this.archivo.set(file.name);
-  this.busy.set(true);
-
-  try {
-
-    // ==========================================
-    // VALIDAR ARCHIVO Y PERMISOS
-    // ==========================================
-
-    if (!this.auth.admin()) {
-      throw new Error('No autorizado.');
-    }
-
-    if (
-      !file.name.toLowerCase().endsWith('.xlsx') ||
-      file.size > 10 * 1024 * 1024
-    ) {
-      throw new Error(
-        'Selecciona un archivo .xlsx de hasta 10 MB.'
-      );
-    }
-
-    if (!Number.isFinite(this.rate) || this.rate <= 0) {
-      throw new Error('Tipo de cambio inválido.');
-    }
-
-    // ==========================================
-    // LEER EXCEL
-    // ==========================================
-
-    const wb = new Workbook();
-
-    await wb.xlsx.load(await file.arrayBuffer());
-
-    const ws = wb.worksheets[0];
-
-    if (!ws) {
-      throw new Error('El archivo no contiene hojas.');
-    }
-
-    if (ws.rowCount > 10001) {
-      throw new Error('El archivo tiene demasiadas filas.');
-    }
-
-    // ==========================================
-    // VALIDAR ENCABEZADOS
-    // ==========================================
-
-    const cols = new Map<string, number>();
-
-    ws.getRow(1).eachCell((c, i) => {
-
-      const h = this.normal(c.text);
-
-      if (cols.has(h)) {
-        throw new Error('Encabezado duplicado: ' + h);
-      }
-
-      cols.set(h, i);
-
-    });
-
-    for (const h of HEADERS) {
-
-      if (!cols.has(h)) {
-        throw new Error('Falta la columna ' + h);
-      }
-
-    }
-
-    const rows: ProductoImportacion[] = [];
-    const errors: string[] = [];
-    const seen = new Set<string>();
-
-    let count = 0;
-
-    // ==========================================
-    // PROCESAR FILAS
-    // ==========================================
-
-    ws.eachRow((row, i) => {
-
-      if (i === 1) return;
-
-      const cell = (n: number) =>
-        row.getCell(cols.get(HEADERS[n])!);
-
-      // IGNORAR FILAS VACIAS
-
-      if (
-        [0, 1, 2, 3, 4, 5, 7, 11].every(
-          n =>
-            cell(n).value === null ||
-            cell(n).value === ''
-        )
-      ) {
-        return;
-      }
-
-      count++;
-
-      // ==========================================
-      // DATOS DEL PRODUCTO
-      // ==========================================
-
-      const p: ProductoImportacion = {
-
-        name: this.texto(cell(0)),
-
-        part_number:
-          this.texto(cell(1)).toUpperCase(),
-
-
-        category: this.texto(cell(2)),
-
-        brand:
-          this.texto(cell(3)).toUpperCase(),
-
-        stock: this.numero(cell(4)),
-
-        purchase_cost: this.numero(cell(5)),
-
-        profit_percentage: this.numero(cell(7)),
-
-        // CARACTERISTICAS TECNICAS
-
-        specs: this.texto(cell(11))
-          .replace(/\r\n?/g, '\n')
-          .split('\n')
-          .map(linea => linea.trim())
-          .filter(Boolean)
-          .join('\n')
-
-      };
-
-      // ==========================================
-      // NORMALIZAR PORCENTAJE DE GANANCIA
-      // ==========================================
-
-      if ((cell(7).numFmt || '').includes('%')) {
-
-        p.profit_percentage =
-          Math.round(
-            p.profit_percentage * 100 * 100
-          ) / 100;
-
-      }
-
-      const err: string[] = [];
-
-      // ==========================================
-      // VALIDAR DATOS DEL ARTICULO
-      // ==========================================
-
-      if (
-        !p.name ||
-        !p.part_number ||
-        p.part_number.length > 150 ||
-        !p.category ||
-        !p.brand
-      ) {
-
-        err.push('datos del artículo incompletos');
-
-      }
-
-      // VALIDAR PART NUMBER DUPLICADO
-
-      if (seen.has(p.part_number)) {
-
-        err.push('Part Number duplicado');
-
-      }
-
-      seen.add(p.part_number);
-
-      // VALIDAR STOCK
-
-      if (
-        !Number.isInteger(p.stock) ||
-        p.stock < 0 ||
-        p.stock > 2147483647
-      ) {
-
-        err.push('stock inválido');
-
-      }
-
-      // VALIDAR COSTO
-
-      if (
-        !this.centavos(p.purchase_cost) ||
-        p.purchase_cost <= 0 ||
-        p.purchase_cost > 999999999999.99
-      ) {
-
-        err.push('costo inválido');
-
-      }
-
-      // VALIDAR GANANCIA
-
-      if (
-        !this.centavos(p.profit_percentage) ||
-        p.profit_percentage < 0 ||
-        p.profit_percentage > 999999.99
-      ) {
-
-        err.push('ganancia inválida');
-
-      }
-
-      // ==========================================
-      // VALIDAR PRECIOS CALCULADOS
-      // ==========================================
-
-      if (err.length === 0) {
-
-        const expected = [
-
-          [
-            6,
-            p.purchase_cost * (1 + IGV)
-          ],
-
-          [
-            8,
-            p.purchase_cost * (1 + IGV) * this.rate
-          ],
-
-          [
-            9,
-            this.venta(p)
-          ],
-
-          [
-            10,
-            this.venta(p) * this.rate
-          ]
-
-        ];
-
-        for (const [n, v] of expected) {
-
-          const c = cell(n);
-
-          const raw = this.valor(c);
-
-          if (
-            raw === null ||
-            raw === undefined ||
-            raw === ''
-          ) {
-            continue;
-          }
-
-          const actual = this.numero(c);
-
-          if (
-            !Number.isFinite(actual) ||
-            Math.abs(
-              actual - Math.round(v * 100) / 100
-            ) > 0.011
-          ) {
-
-            err.push(
-              HEADERS[n] +
-              ' no coincide con cálculo actual'
-            );
-
-          }
-
-        }
-
-      }
-
-      // ==========================================
-      // REGISTRAR FILA O ERROR
-      // ==========================================
-
-      if (err.length) {
-
-        errors.push(
-          `Fila ${i}: ${err.join(', ')}`
-        );
-
-      } else {
-
-        rows.push(p);
-
-      }
-
-    });
-
-    // ==========================================
-    // VALIDAR CANTIDAD DE PRODUCTOS
-    // ==========================================
-
-    if (count < 1 || count > 1000) {
-
-      throw new Error(
-        'Importa entre 1 y 1000 productos.'
-      );
-
-    }
-
-    // MOSTRAR VISTA PREVIA
-
-    this.filas.set(rows);
-    this.errores.set(errors);
-
-  } catch (e) {
-
-    this.errores.set([
-
-      (e as { message?: string })?.message ||
-      'No se pudo leer el Excel.'
-
-    ]);
-
-  } finally {
-
-    this.busy.set(false);
-
-  }
-
-}
-
-
-
-
-async plantilla(): Promise<void> {
-
-  if (this.busy()) return;
-
-  this.busy.set(true);
-
-  try {
-
-    // ==========================================
-    // VALIDAR TIPO DE CAMBIO
-    // ==========================================
-
-    if (!Number.isFinite(this.rate) || this.rate <= 0) {
-
-      throw new Error('Tipo de cambio inválido.');
-
-    }
-
-    // ==========================================
-    // CREAR ARCHIVO EXCEL
-    // ==========================================
-
-    const wb = new Workbook();
-
-    const ws = wb.addWorksheet('Productos');
-
-    ws.addRow(HEADERS);
-
-    ws.views = [
-
-      {
-        state: 'frozen',
-        ySplit: 1
-      }
-
-    ];
-
-    // ==========================================
-    // ANCHO DE COLUMNAS
-    // ==========================================
-
-    const anchos = [
-
-      48, // A - Nombre del artículo
-      24, // B - Part Number
-
-      20, // C - Categoría
-      20, // D - Marca
-      12, // E - Stock
-      23, // F - Costo USD sin IGV
-      23, // G - Costo USD con IGV
-      18, // H - Ganancia %
-      23, // I - Costo PEN con IGV
-      23, // J - Venta USD con IGV
-      23, // K - Venta PEN con IGV
-      50  // L - Características
-
-    ];
-
-    anchos.forEach((ancho, i) => {
-
-      ws.getColumn(i + 1).width = ancho;
-
-    });
-
-    // ==========================================
-    // FORMATO DE COLUMNAS
-    // ==========================================
-
-    // PART NUMBER COMO TEXTO
-
-    ws.getColumn(2).numFmt = '@';
-
-
-    // STOCK ENTERO
-
-    ws.getColumn(5).numFmt = '0';
-
-    // CARACTERISTICAS CON SALTOS DE LINEA
-
-    ws.getColumn(12).numFmt = '@';
-
-    ws.getColumn(12).alignment = {
-
-      wrapText: true,
-
-      vertical: 'top',
-
-      horizontal: 'left'
-
-    };
-
-    // ==========================================
-    // ENCABEZADOS CORPORATIVOS
-    // ==========================================
-
-    ws.getRow(1).eachCell(c => {
-
-      c.fill = {
-
-        type: 'pattern',
-
-        pattern: 'solid',
-
-        fgColor: {
-          argb: 'FF003BFF'
-        }
-
-      };
-
-      c.font = {
-
-        name: 'Poppins',
-
-        bold: true,
-
-        size: 10,
-
-        color: {
-          argb: 'FFFFFFFF'
-        }
-
-      };
-
-      c.alignment = {
-
-        vertical: 'middle',
-
-        horizontal: 'center',
-
-        wrapText: true
-
-      };
-
-    });
-
-    ws.getRow(1).height = 32;
-
-    // ==========================================
-    // NOTA DE CARACTERISTICAS
-    // ==========================================
-
-    ws.getCell('L1').note =
-      'Escribe cada característica en una línea utilizando Alt + Enter.\n\n' +
-      'Ejemplo:\n' +
-      'INTEL CORE i5-13420H\n' +
-      'RAM 16GB DDR5\n' +
-      'SSD 512GB\n' +
-      'PANTALLA 15.6 FHD\n' +
-      'WINDOWS 11';
-
-    ws.getCell('H1').note =
-      'Ingresa el porcentaje como número.\n' +
-      'Ejemplo: 3 para una ganancia del 3%.';
-
-    // ==========================================
-    // FORMULAS AUTOMATICAS
-    // ==========================================
-
-    for (let i = 2; i <= 1001; i++) {
-
-      // FORMATO NUMERICO
-
-      for (const col of [6, 7, 8, 9, 10, 11]) {
-
-        ws.getCell(i, col).numFmt = '0.00';
-
-      }
-
-      // COSTO USD CON IGV
-
-      ws.getCell(i, 7).value = {
-
-        formula:
-          `IF(F${i}="","",ROUND(F${i}*1.18,2))`
-
-      };
-
-      // COSTO PEN CON IGV
-
-      ws.getCell(i, 9).value = {
-
-        formula:
-          `IF(F${i}="","",ROUND(F${i}*1.18*${this.rate},2))`
-
-      };
-
-      // PRECIO FINAL USD CON IGV
-
-      ws.getCell(i, 10).value = {
-
-        formula:
-          `IF(OR(F${i}="",H${i}=""),"",ROUND(ROUND(F${i}*(1+H${i}/100),2)*1.18,2))`
-
-      };
-
-      // PRECIO FINAL PEN CON IGV
-
-      ws.getCell(i, 11).value = {
-
-        formula:
-          `IF(OR(F${i}="",H${i}=""),"",ROUND(ROUND(F${i}*(1+H${i}/100),2)*1.18*${this.rate},2))`
-
-      };
-
-      // RESALTAR COLUMNAS CALCULADAS
-
-      for (const col of [7, 9, 10, 11]) {
-
-        ws.getCell(i, col).fill = {
-
-          type: 'pattern',
-
-          pattern: 'solid',
-
-          fgColor: {
-            argb: 'FFF0F4FF'
-          }
-
-        };
-
-      }
-
-    }
-
-    // ==========================================
-    // FILTROS
-    // ==========================================
-
-    ws.autoFilter = 'A1:L1';
-
-    // RECALCULAR FORMULAS AL ABRIR
-
-    wb.calcProperties.fullCalcOnLoad = true;
-
-    // ==========================================
-    // DESCARGAR ARCHIVO
-    // ==========================================
-
-    const buf = await wb.xlsx.writeBuffer();
-
-    const url = URL.createObjectURL(
-
-      new Blob(
-
-        [new Uint8Array(buf)],
-
-        {
-          type:
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        }
-
-      )
-
-    );
-
-    const a = document.createElement('a');
-
-    a.href = url;
-
-    a.download = 'plantilla_productos.xlsx';
-
-    a.click();
-
-    setTimeout(() => {
-
-      URL.revokeObjectURL(url);
-
-    }, 1000);
-
-  } catch (e) {
-
-    await this.popup.error(
-
-      'Error',
-
-      (e as { message?: string })?.message ||
-      'No se pudo generar la plantilla.'
-
-    );
-
-  } finally {
-
-    this.busy.set(false);
-
-  }
-
-}
-
-
-
-
-
-  async confirmar(): Promise<void> {
-    if (this.busy() || !this.auth.admin() || this.errores().length || !this.filas().length) return;
-    this.busy.set(true);
+  readonly paginas = computed(()=>Math.max(1,Math.ceil(this.filas().length/10)));
+  readonly visibles = computed(()=>this.filas().slice((this.pagina()-1)*10,this.pagina()*10));
+  anterior():void { if(this.pagina()>1) this.pagina.update(p=>p-1); }
+  siguiente():void { if(this.pagina()<this.paginas()) this.pagina.update(p=>p+1); }
+  private validar():void { if(!this.auth.admin()) throw new Error('No autorizado.'); if(!Number.isFinite(this.rate)||this.rate<=0) throw new Error('Tipo de cambio inválido.'); }
+  private red(n:number):number {return Math.round((n+Number.EPSILON)*100)/100;}
+  private usd(p:PrecioExportado):number {return p.currency==='USD'?p.price*(1+IGV):p.price/this.rate;}
+  private manual(p:PrecioExportado):number {return this.red(p.currency==='USD'?p.price*(1+IGV):p.price);}
+  private texto(c:Cell):string {return c.value===null||c.value===undefined?'':String(c.value).trim();}
+  private numero(c:Cell):number {const v=c.value; return typeof v==='number'?v:typeof v==='string'&&/^\d+(\.\d+)?$/.test(v.trim())?Number(v):NaN;}
+  private valido(n:number,min:number,max:number):boolean {return Number.isFinite(n)&&n>=min&&n<=max&&Math.abs(n-this.red(n))<1e-8;}
+  async plantilla():Promise<void> {
+    if(this.busy()) return; this.busy.set(true);
     try {
-      const ok = await this.popup.confirm('Confirmar importación', `${this.nuevos()} nuevos y ${this.existentes()} existentes según el listado actual. Los nuevos quedarán ocultos. ¿Continuar?`, 'Importar'); if (!ok) return;
-      const r = await this.service.importarExcel(this.filas()); await this.popup.success('Importación completada', `${r.nuevos} nuevos y ${r.actualizados} actualizados.`); this.importado.emit();
-    } catch (e) { await this.popup.error('Error de importación', (e as { message?: string })?.message || 'No se pudo importar.'); } finally { this.busy.set(false); }
+      this.validar(); const productos=await this.service.exportarPrecios();
+      if(!productos.length) throw new Error('No hay productos.');
+      const wb=new Workbook(); const ws=wb.addWorksheet('Precios'); ws.addRow(HEADERS);
+      ws.views=[{state:'frozen',ySplit:1}];
+      [12,48,24,20,14,25,16,24,22,22,25,18].forEach((w,i)=>ws.getColumn(i+1).width=w);
+      ws.getColumn(3).numFmt='@'; ws.getColumn(11).hidden=true;
+      ws.getRow(1).height=32; ws.getRow(1).eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF003BFF'}};c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={wrapText:true,vertical:'middle'};});
+      ws.getCell('G1').note='Escribe 5 para 5%. No uses formato porcentaje.';
+      ws.getCell('H1').note='Solo para MANUAL. Importe final con IGV en la moneda de la columna E.';
+      for(const p of productos){
+        const auto=p.modo==='AUTOMATICO'; const r=ws.addRow([p.id,p.name,p.part_number,p.modo,p.currency,auto?p.purchase_cost:null,auto?p.profit_percentage:null,auto?null:this.manual(p),null,null,p.snapshot,this.rate]);
+        const i=r.number;
+        const base=`ROUND(F${i}*(1+G${i}/100),2)*1.18`;
+        r.getCell(9).value={formula:`IF(D${i}="AUTOMATICO",ROUND(${base},2),ROUND(IF(E${i}="USD",H${i},H${i}/L${i}),2))`,result:this.red(this.usd(p))};
+        r.getCell(10).value={formula:`IF(D${i}="AUTOMATICO",ROUND(${base}*L${i},2),ROUND(IF(E${i}="USD",H${i}*L${i},H${i}),2))`,result:this.red(this.usd(p)*this.rate)};
+        for(const j of [6,7,8,9,10]) r.getCell(j).numFmt='0.00';
+        for(const j of [1,2,3,4,5,6,7,8,9,10,11,12]) {const editable=auto?[6,7].includes(j):j===8;r.getCell(j).fill={type:'pattern',pattern:'solid',fgColor:{argb:editable?'FFFFFFFF':([9,10].includes(j)?'FFEAF0FF':'FFF1F5F9')}};}
+      }
+      ws.autoFilter='A1:L1'; wb.calcProperties.fullCalcOnLoad=true;
+      const buf=await wb.xlsx.writeBuffer(); const url=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      const a=document.createElement('a');a.href=url;a.download='actualizacion_precios.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){await this.popup.error('Error',(e as {message?:string})?.message||'No se pudo exportar.');}finally{this.busy.set(false);}
+  }
+  async leer(event:Event):Promise<void>{
+    const input=event.target as HTMLInputElement;const file=input.files?.[0];input.value='';if(!file||this.busy())return;
+    this.busy.set(true);this.filas.set([]);this.errores.set([]);this.iguales.set(0);this.pagina.set(1);this.archivo.set(file.name);
+    try{
+      this.validar();if(!file.name.toLowerCase().endsWith('.xlsx')||file.size>10*1024*1024)throw new Error('Selecciona un .xlsx de hasta 10 MB.');
+      const wb=new Workbook();await wb.xlsx.load(await file.arrayBuffer());const ws=wb.getWorksheet('Precios');if(!ws||ws.rowCount>10001)throw new Error('Usa el Excel exportado desde el sistema.');
+      HEADERS.forEach((h,i)=>{if(this.texto(ws.getRow(1).getCell(i+1))!==h)throw new Error('Encabezado incorrecto: '+h);});
+      const actuales=new Map((await this.service.exportarPrecios()).map(p=>[p.id,p]));
+      const vistos=new Set<number>();const errores:string[]=[];const cambios:Vista[]=[];let iguales=0;
+      ws.eachRow((r,i)=>{
+        if(i===1)return;const c=(n:number)=>r.getCell(n);
+        if([1,2,3,4,5,6,7,8,11,12].every(n=>this.texto(c(n))===''))return;
+        const id=this.numero(c(1));const p=actuales.get(id);const err:string[]=[];
+        if(!Number.isSafeInteger(id)||id<=0||!p){errores.push(`Fila ${i}: ID inexistente o inválido.`);return;}
+        if(vistos.has(id))err.push('ID duplicado');vistos.add(id);
+        if(this.texto(c(2))!==p.name.trim()||this.texto(c(3))!==p.part_number.trim()||this.texto(c(4))!==p.modo||this.texto(c(5))!==p.currency)err.push('Identificación, modo o moneda modificados');
+        if(this.texto(c(11))!==p.snapshot||this.numero(c(12))!==this.rate)err.push('Datos o tipo de cambio desactualizados; vuelve a exportar');
+        const auto=p.modo==='AUTOMATICO';const costo=auto?this.numero(c(6)):null;let ganancia=auto?this.numero(c(7)):null;const manual=auto?null:this.numero(c(8));
+        if(ganancia!==null&&(c(7).numFmt||'').includes('%'))ganancia=this.red(ganancia*100);
+        if(auto){if(p.currency!=='USD'||!this.valido(costo!,0.01,999999999999.99)||!this.valido(ganancia!,0,999999.99)||this.texto(c(8))!=='')err.push('Costo o ganancia inválidos, o precio manual no vacío');}
+        else if(!this.valido(manual!,0,999999999999.99)||this.texto(c(6))!==''||this.texto(c(7))!=='')err.push('Precio manual inválido o costos no vacíos');
+        if(err.length){errores.push(`Fila ${i}: ${err.join('; ')}`);return;}
+        if(auto?costo===p.purchase_cost&&ganancia===p.profit_percentage:manual===this.manual(p)){iguales++;return;}
+        const usd=auto?calcularPrecioVenta(costo!,ganancia!)*(1+IGV):p.currency==='USD'?manual!:manual!/this.rate;
+        cambios.push({cambio:{id,modo:p.modo,currency:p.currency,purchase_cost:costo,profit_percentage:ganancia,manual,snapshot:p.snapshot},nombre:p.name,pn:p.part_number,antes:this.usd(p),usd,pen:usd*this.rate});
+      });
+      if(cambios.length>1000)errores.push('Máximo 1000 modificaciones por operación.');
+      if(!vistos.size)errores.push('No hay productos en el archivo.');
+      this.filas.set(cambios);this.errores.set(errores);this.iguales.set(iguales);
+    }catch(e){this.errores.set([(e as {message?:string})?.message||'No se pudo leer.']);}finally{this.busy.set(false);}
+  }
+  async confirmar():Promise<void>{
+    if(this.busy()||!this.auth.admin()||this.errores().length||!this.filas().length)return;
+    this.busy.set(true);
+    try{this.validar();const ok=await this.popup.confirm('Actualizar precios',`Se modificarán ${this.filas().length} productos existentes. ¿Continuar?`,'Actualizar');if(!ok)return;
+      const n=await this.service.actualizarPrecios(this.filas().map(x=>x.cambio),this.rate);
+      await this.popup.success('Precios actualizados',`${n} productos modificados.`);this.importado.emit();
+    }catch(e){await this.popup.error('Error',(e as {message?:string})?.message||'No se pudo actualizar.');}finally{this.busy.set(false);}
   }
 }

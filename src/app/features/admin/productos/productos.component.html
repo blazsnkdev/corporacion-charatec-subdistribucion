@@ -9,11 +9,10 @@
       <p>Gestiona el catálogo mayorista de Corporación Charatec.</p>
     </div>
 
-    <button type="button" class="btn-primary" [disabled]="busy()" (click)="nuevoProducto()">
-
-      + Nuevo producto
-
-    </button>
+    <div class="heading-actions">
+      <button type="button" class="btn-secondary" [disabled]="busy() || cargando() || error() || tipoCambio() <= 0" (click)="importacionVisible.set(true)">Actualizar precios</button>
+      <button type="button" class="btn-primary" [disabled]="busy()" (click)="nuevoProducto()">+ Nuevo producto</button>
+    </div>
 
   </div>
 
@@ -57,193 +56,170 @@
 
   }
 
-  <!-- INVENTARIO -->
-  <section class="panel inventory-panel">
+    <!-- INVENTARIO -->
+    <section class="panel inventory-panel">
 
-    <div class="panel-heading">
+      <div class="panel-heading">
 
-      <h2>Inventario de productos</h2>
+        <h2>Inventario de productos</h2>
 
-      <p>
-        {{ totalProductos() }} productos registrados.
-      </p>
+        <p>
+          {{ totalProductos() }} productos registrados.
+        </p>
 
-    </div>
+      </div>
 
-    <div class="inventory-filters">
+      <div class="inventory-filters">
 
-      <input type="search" placeholder="Buscar artículo, PN, modelo o marca..." [ngModel]="busqueda()"
-        (ngModelChange)="cambiarBusqueda($event)" />
+        <input type="search" placeholder="Buscar artículo, PN o marca..." [ngModel]="busqueda()"
+          (ngModelChange)="cambiarBusqueda($event)" />
 
-      <select [ngModel]="filtroEstado()" (ngModelChange)="cambiarFiltro($event)">
+        <select [ngModel]="filtroEstado()" (ngModelChange)="cambiarFiltro($event)">
 
-        <option value="">Todos</option>
-        <option value="active">Publicados</option>
-        <option value="hidden">Ocultos</option>
-        <option value="nostock">Sin stock</option>
+          <option value="">Todos</option>
+          <option value="active">Publicados</option>
+          <option value="hidden">Ocultos</option>
+          <option value="nostock">Sin stock</option>
 
-      </select>
+        </select>
 
-    </div>
+      </div>
 
-    <div class="inventory-actions">
+      <div class="inventory-actions">
 
-      <button type="button" class="btn-secondary" [disabled]="busy() || cargando()" (click)="cargarDatos()">
+        <button type="button" class="btn-secondary" [disabled]="busy() || cargando()" (click)="cargarDatos()">
 
-        Actualizar
+          Actualizar
 
-      </button>
+        </button>
 
-      <button type="button" class="btn-primary" [disabled]="busy() || cargando() || error() || tipoCambio() <= 0"
-        (click)="importacionVisible.set(true)">
+        
 
-        Importar Excel
+      </div>
 
-      </button>
+      @if (cargando()) {
 
-    </div>
+      <div class="empty-state">
 
-    @if (cargando()) {
+        Cargando inventario...
 
-    <div class="empty-state">
+      </div>
 
-      Cargando inventario...
+      } @else if (tipoCambio() > 0) {
 
-    </div>
+      <div class="table-wrapper">
 
-    } @else if (tipoCambio() > 0) {
+        <table>
 
-    <div class="table-wrapper">
+          <thead>
 
-      <table>
+            <tr>
+              <th>Cód.</th><th>Imagen</th><th>Artículo</th><th>Part Number</th><th>Venta USD (incl. IGV)</th><th>Venta PEN (incl. IGV)</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
 
-        <thead>
+          </thead>
 
-          <tr>
-            <th>Imagen</th>
-            <th>Artículo</th>
-            <th>Part Number</th>
-            <th>Venta USD (incl. IGV)</th>
-            <th>Venta PEN (incl. IGV)</th>
-            <th>Stock</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
+          <tbody>
 
-        </thead>
+            @for (p of productosPaginados(); track p.id) {
 
-        <tbody>
+            <tr>
+            <td>{{ p.id }}</td>
 
-          @for (p of productosPaginados(); track p.id) {
+              <td>
 
-          <tr>
+<div class="product-thumbnail">@if (p.photo) { <img [src]="p.photo" [alt]="p.name" loading="lazy"/> } @else { <span>Sin foto</span> }</div></td>
+<td class="article"><strong>{{ p.name }}</strong></td><td>{{ p.part_number || '—' }}</td>
+<td class="price-cell">US$ {{ money(p,'USD') | number:'1.2-2' }}</td><td class="price-cell">S/ {{ money(p,'PEN') | number:'1.2-2' }}</td>
+              <td>
 
-            <td>
+                <span class="stock" [class.stock-zero]="p.stock === 0">
 
-              <div class="product-thumbnail">@if (p.photo) { <img [src]="p.photo" [alt]="p.name" loading="lazy" /> }
-                @else { <span>Sin foto</span> }</div>
-            </td>
-            <td class="article"><strong>{{ p.name }}</strong></td>
-            <td>{{ p.part_number || '—' }}</td>
-            <td class="price-cell">US$ {{ money(p,'USD') | number:'1.2-2' }}</td>
-            <td class="price-cell">S/ {{ money(p,'PEN') | number:'1.2-2' }}</td>
-            <td>
+                  {{ p.stock }}
 
-              <span class="stock" [class.stock-zero]="p.stock === 0">
+                </span>
 
-                {{ p.stock }}
+              </td>
 
-              </span>
+              <td>
 
-            </td>
-
-            <td>
-
-              <span class="status" [class.published]="p.active">
-
-                {{ p.active
-                ? 'Publicado'
-                : 'Oculto' }}
-
-              </span>
-
-            </td>
-
-            <td>
-
-              <div class="row-actions">
-
-                <button class="btn-edit" [disabled]="busy()" (click)="editar(p)">
-
-                  Editar
-
-                </button>
-
-                <button class="btn-hide" [disabled]="busy()" (click)="cambiarPublicacion(p)">
+                <span class="status" [class.published]="p.active">
 
                   {{ p.active
-                  ? 'Ocultar'
-                  : 'Publicar' }}
+                  ? 'Publicado'
+                  : 'Oculto' }}
 
-                </button>
+                </span>
 
-                <button class="btn-delete" [disabled]="busy()" (click)="eliminar(p)">
+              </td>
 
-                  Eliminar
+              <td>
 
-                </button>
+                <div class="row-actions">
 
-              </div>
+                  <button class="btn-edit" [disabled]="busy()" (click)="editar(p)">
 
-            </td>
+                    Editar
 
-          </tr>
+                  </button>
 
-          } @empty {
+                  <button class="btn-hide" [disabled]="busy()" (click)="cambiarPublicacion(p)">
 
-          <tr>
+                    {{ p.active
+                    ? 'Ocultar'
+                    : 'Publicar' }}
 
-            <td colspan="8" class="empty-state">
+                  </button>
 
-              No hay productos para mostrar.
+                  <button class="btn-delete" [disabled]="busy()" (click)="eliminar(p)">
 
-            </td>
+                    Eliminar
 
-          </tr>
+                  </button>
 
-          }
+                </div>
 
-        </tbody>
+              </td>
 
-      </table>
+            </tr>
 
+            } @empty {
+
+            <tr>
+
+              <td colspan="9" class="empty-state">
+
+                No hay productos para mostrar.
+
+              </td>
+
+            </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="pagination pagination-inventory">
+      <span>Mostrando {{ desde() }} - {{ hasta() }} de {{ productosFiltrados().length }} productos</span>
+      <div class="pagination-controls">
+        <label for="pageSize">Filas:</label><select id="pageSize" [ngModel]="cantidadPorPagina()" (ngModelChange)="cambiarCantidad($event)">@for (n of [10,20,50,100]; track n) {<option [ngValue]="n">{{n}}</option>}</select>
+        <button type="button" class="btn-secondary" [disabled]="pagina()<=1" (click)="anterior()">Anterior</button>
+        <span>{{pagina()}} / {{totalPaginas()}}</span>
+        <button type="button" class="btn-secondary" [disabled]="pagina()>=totalPaginas()" (click)="siguiente()">Siguiente</button>
+      </div>
     </div>
 
-    <div class="pagination">
+      }
 
-      <button type="button" class="btn-secondary" [disabled]="pagina() <= 1" (click)="anterior()">
-
-        Anterior
-
-      </button>
-
-      <span>
-        {{ pagina() }} / {{ totalPaginas() }}
-      </span>
-
-      <button type="button" class="btn-secondary" [disabled]="pagina() >= totalPaginas()" (click)="siguiente()">
-
-        Siguiente
-
-      </button>
-
-    </div>
-
-    }
-
-  </section>
+    </section>
 
 
-  @if (importacionVisible()) { <app-importacion [productos]="productos()" [rate]="tipoCambio()"
-    (cerrar)="importacionVisible.set(false)" (importado)="importacionTerminada()" /> }
+@if (importacionVisible()) { <app-importacion [productos]="productos()" [rate]="tipoCambio()" (cerrar)="importacionVisible.set(false)" (importado)="importacionTerminada()"/> }
 </section>

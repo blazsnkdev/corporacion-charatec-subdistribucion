@@ -757,3 +757,6 @@ td {
   }
 
 }
+/* Acciones y paginación */
+.heading-actions,.pagination-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.heading-actions{justify-content:flex-end}.pagination-inventory{justify-content:space-between;flex-wrap:wrap}.pagination-controls select{width:auto;min-width:65px;padding:7px 10px}.pagination-controls label{font-size:11px;color:#64748b}.pagination-controls button{white-space:nowrap}.inventory-panel{box-sizing:border-box;width:100%}.pagination-controls{justify-content:flex-end}
+@media(max-width:700px){.heading-actions,.pagination-controls{justify-content:flex-start}}
