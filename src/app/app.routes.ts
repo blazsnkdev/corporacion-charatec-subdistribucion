@@ -4,25 +4,15 @@ import {
   MainLayoutComponent
 } from './layout/main-layout/main-layout.component';
 
-
 // ==========================================
 // GUARDS
 // ==========================================
 
 import { homeGuard } from './core/guards/home.guard';
-
 import { guestGuard } from './core/guards/guest.guard';
-
 import { adminGuard } from './core/guards/admin.guard';
-
 import { distributorGuard } from './core/guards/distributor.guard';
-
 import { pendingGuard } from './core/guards/pending.guard';
-
-
-// ==========================================
-// RUTAS PRINCIPALES
-// ==========================================
 
 export const routes: Routes = [
 
@@ -33,7 +23,7 @@ export const routes: Routes = [
     children: [
 
       // ====================================
-      // INICIO SEGUN EL ROL
+      // INICIO
       // ====================================
 
       {
@@ -46,7 +36,6 @@ export const routes: Routes = [
             './shared/component/home-redirect/home-redirect.component'
           ).then(m => m.HomeRedirectComponent)
       },
-
 
       // ====================================
       // AUTENTICACION
@@ -74,7 +63,6 @@ export const routes: Routes = [
           ).then(m => m.RegistroComponent)
       },
 
-
       // ====================================
       // EMPRESAS PENDIENTES
       // ====================================
@@ -90,9 +78,8 @@ export const routes: Routes = [
           ).then(m => m.PendienteComponent)
       },
 
-
       // ====================================
-      // CATALOGO MAYORISTA B2B
+      // CATALOGO MAYORISTA
       // ====================================
 
       {
@@ -105,7 +92,6 @@ export const routes: Routes = [
             './features/catalogo/catalogo.component'
           ).then(m => m.CatalogoComponent)
       },
-
 
       // ====================================
       // ADMINISTRACION
@@ -120,19 +106,46 @@ export const routes: Routes = [
 
         children: [
 
-          // INICIO ADMINISTRATIVO
-
           {
             path: '',
             redirectTo: 'productos',
             pathMatch: 'full'
           },
 
+          // ====================================
+          // REGISTRO MANUAL DE PRODUCTOS
+          // ====================================
 
-          // ADMINISTRACION DE PRODUCTOS
+          {
+            path: 'productos/registro',
+
+            loadComponent: () =>
+              import(
+                './features/admin/productos/registro/registro.component'
+              ).then(m => m.RegistroComponent)
+          },
+
+          // ====================================
+          // EDITAR PRODUCTO
+          // ====================================
+
+          {
+            path: 'productos/editar/:id',
+
+            loadComponent: () =>
+              import(
+                './features/admin/productos/registro/registro.component'
+              ).then(m => m.RegistroComponent)
+          },
+
+          // ====================================
+          // INVENTARIO DE PRODUCTOS
+          // ====================================
 
           {
             path: 'productos',
+
+            pathMatch: 'full',
 
             loadComponent: () =>
               import(
@@ -140,8 +153,9 @@ export const routes: Routes = [
               ).then(m => m.ProductosComponent)
           },
 
-
-          // ADMINISTRACION DEL TIPO DE CAMBIO
+          // ====================================
+          // TIPO DE CAMBIO
+          // ====================================
 
           {
             path: 'tipo-cambio',
@@ -152,8 +166,9 @@ export const routes: Routes = [
               ).then(m => m.TipoCambioComponent)
           },
 
-
-          // ADMINISTRACION DE DISTRIBUIDORES
+          // ====================================
+          // DISTRIBUIDORES
+          // ====================================
 
           {
             path: 'distribuidores',
@@ -164,8 +179,9 @@ export const routes: Routes = [
               ).then(m => m.DistribuidoresComponent)
           },
 
-
-          // ADMINISTRACION DE CLIENTES
+          // ====================================
+          // CLIENTES
+          // ====================================
 
           {
             path: 'clientes',
@@ -176,9 +192,8 @@ export const routes: Routes = [
               ).then(m => m.ClientesComponent)
           },
 
-
           // ====================================
-          // NUEVO PANEL DE SORTEOS
+          // SORTEOS
           // ====================================
 
           {
@@ -190,8 +205,9 @@ export const routes: Routes = [
               ).then(m => m.SorteosComponent)
           },
 
-
+          // ====================================
           // RUTAS ADMINISTRATIVAS INEXISTENTES
+          // ====================================
 
           {
             path: '**',
@@ -201,7 +217,6 @@ export const routes: Routes = [
         ]
 
       },
-
 
       // ====================================
       // RUTAS INEXISTENTES

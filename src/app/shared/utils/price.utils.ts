@@ -133,3 +133,32 @@ export function calcularGanancia(
   ) / 100;
 
 }
+// ==========================================
+// PRECIO FINAL DE VENTA INCLUIDO IGV
+// ==========================================
+
+export function precioFinalConIGV(
+
+  product: Product,
+
+  currency: Currency,
+
+  rate: number
+
+): number {
+
+  const precio = convertirPrecio(
+    product,
+    currency,
+    rate
+  );
+
+  return Math.round(
+
+    precio *
+    (currency === 'USD' ? 1 + IGV : 1) *
+    100
+
+  ) / 100;
+
+}

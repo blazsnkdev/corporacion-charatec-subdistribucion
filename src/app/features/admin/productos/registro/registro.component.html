@@ -1,0 +1,448 @@
+<section class="admin-page registro-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN / INVENTARIO</span>
+      <h1>{{ form.id ? 'Editar producto' : 'Registrar producto' }}</h1>
+      <p>Gestiona la información comercial y técnica.</p>
+    </div>
+    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="volver()">← Volver al inventario</button>
+  </div>
+  @if (mensaje()) {
+    <div class="notice" [class.error]="error()" role="status">{{ mensaje() }}</div>
+  }
+  @if (cargando()) {
+    <div class="empty-state">Cargando formulario...</div>
+  } @else {
+<!-- FORMULARIO -->
+    <section class="panel">
+
+      <form #productoForm="ngForm" (ngSubmit)="guardar()">
+
+        <fieldset [disabled]="busy() || cargando()">
+
+          <section class="registro-section">
+            <h2>01 / Información del producto</h2>
+            <div class="product-fields">
+              <div class="form-group article-field"><label for="name">Nombre del artículo</label><input id="name" name="name" [(ngModel)]="form.name" placeholder="Ej. LAPTOP LENOVO LOQ" required /></div>
+              <div class="form-group"><label for="partNumber">Part Number</label><input id="partNumber" name="partNumber" [(ngModel)]="form.part_number" maxlength="150" required /></div>
+              <div class="form-group"><label for="brand">Marca</label><input id="brand" name="brand" [(ngModel)]="form.brand" required /></div>
+              <div class="form-group"><label for="category">Categoría</label><input id="category" name="category" list="categorias" [(ngModel)]="form.category" required /><datalist id="categorias"><option value="Gaming"></option><option value="Laptops"></option><option value="Oficina"></option><option value="Monitores"></option><option value="Impresoras"></option><option value="Componentes"></option><option value="Accesorios"></option></datalist></div>
+            </div>
+          </section>
+          <section class="registro-section">
+            <h2>02 / Información comercial</h2>
+            <div class="commercial-grid">
+              <div class="commercial-inputs">
+          <!-- MODO DE PRECIO -->
+
+          <div class="price-mode-selector">
+
+            <button type="button" [class.selected]="modoPrecio() === 'automatico'"
+              (click)="cambiarModoPrecio('automatico')">
+
+              Precio automático
+
+            </button>
+
+            <button type="button" [class.selected]="modoPrecio() === 'manual'" (click)="cambiarModoPrecio('manual')">
+
+              Precio manual
+
+            </button>
+
+          </div>
+
+
+          @if (cargandoCosto()) {
+
+          <div class="cost-loading">
+
+            Recuperando costos del producto...
+
+          </div>
+
+          } @else {
+          @if (modoPrecio() === 'automatico') {
+          <!-- COSTO DE COMPRA -->
+
+          <div class="form-group">
+
+            <label for="purchaseCost">
+
+              Precio de compra (USD sin IGV)
+
+            </label>
+
+            <input id="purchaseCost" name="purchaseCost" type="number" min="0.01" max="999999999999.99" step="0.01"
+              placeholder="Ej. 1352.00" [ngModel]="costoCompra()" (ngModelChange)="cambiarCostoCompra($event)"
+              required />
+
+          </div>
+
+
+          <div class="form-row">
+
+            <!-- PORCENTAJE -->
+
+            <div class="form-group">
+
+              <label for="profitPercentage">
+
+                Ganancia (%)
+
+              </label>
+
+              <input id="profitPercentage" name="profitPercentage" type="number" min="0" max="999999.99" step="0.01"
+                [ngModel]="porcentajeGanancia()" (ngModelChange)="cambiarPorcentajeGanancia($event)" required />
+
+            </div>
+
+
+            <!-- PRECIO CALCULADO -->
+
+            <div class="form-group">
+
+              <label>
+                Precio venta (USD sin IGV)
+              </label>
+
+              <div class="calculated-price">
+
+                US$ {{ precioVentaCalculado()
+                | number:'1.2-2' }}
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          } @else {
+
+          <!-- PRECIO MANUAL -->
+          <!-- PRECIO MANUAL -->
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label for="currencyManual">
+                Moneda base
+              </label>
+
+              <select id="currencyManual" name="currencyManual" [ngModel]="form.currency"
+                (ngModelChange)="cambiarMonedaManual($event)">
+
+                <option value="USD">
+                  Dólares con IGV
+                </option>
+
+                <option value="PEN">
+                  Soles con IGV
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="form-group">
+
+              <label for="priceManual">
+                Precio final con IGV
+              </label>
+
+              <input id="priceManual" name="priceManual" type="number" min="0" step="0.01"
+                [ngModel]="precioManualVisible()" (ngModelChange)="cambiarPrecioManual($event)" required />
+
+            </div>
+
+          </div>
+
+          <small class="help">
+
+            Ingresa directamente el precio final de venta con IGV.
+
+          </small>
+
+
+          }
+
+
+
+          }
+          <!-- PRECIO REFERENCIAL REAL -->
+
+          <div class="form-group">
+
+
+
+            <input id="reference" name="reference" type="number" min="0" step="0.01"
+              placeholder="Precio anterior verificable" [ngModel]="precioReferencialVisible()"
+              (ngModelChange)="cambiarPrecioReferencial($event)" />
+
+            <small class="help">
+
+              Opcional. Debe ser superior al precio final.
+              Se mostrará tachado en el catálogo.
+
+            </small>
+
+          </div>
+
+
+
+
+          <div class="form-group">
+
+            <label for="stock">Stock disponible</label>
+
+            <input id="stock" name="stock" type="number" min="0" step="1" [(ngModel)]="form.stock" required />
+
+          </div>
+
+              </div>
+              <div class="commercial-results">
+          <div class="conversion-card">
+
+            <span class="conversion-label">
+
+              PRECIO FINAL DE VENTA
+            </span>
+
+            <div class="conversion-values">
+
+              <div>
+
+                <small>Dólares con IGV</small>
+
+                <strong>
+                  US$ {{ precioManualUSD() | number:'1.2-2' }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <small>Soles con IGV</small>
+
+                <strong>
+                  S/ {{ money(form, 'PEN') | number:'1.2-2' }}
+                </strong>
+
+              </div>
+
+            </div>
+
+            <small>
+
+              Tipo de cambio:
+              S/ {{ tipoCambio() | number:'1.2-4' }}
+
+            </small>
+
+          </div>
+
+          @if (
+          !cargandoCosto() && modoPrecio() === 'automatico'
+          ) {
+
+          <div class="profit-card" [class.loss]="perdida()">
+
+            <span class="profit-label">
+
+              GANANCIA BRUTA ESTIMADA
+
+            </span>
+
+            <div class="profit-values">
+
+              <div>
+
+                <small>Dólares sin IGV</small>
+
+                <strong>
+
+                  {{ gananciaUSD() === null ? '—' : ('US$ ' + (gananciaUSD() | number:'1.2-2')) }}
+
+                </strong>
+
+              </div>
+
+              <div>
+
+                <small>Soles sin IGV</small>
+
+                <strong>
+
+                  {{ gananciaPEN() === null ? '—' : ('S/ ' + (gananciaPEN() | number:'1.2-2')) }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+            <small class="profit-note">
+
+              {{ gananciaUSD() === null ? 'Ingresa el costo y precio de venta.' : perdida() ? 'Venta por debajo del costo.' : 'Información exclusiva del administrador.' }}
+
+            </small>
+
+          </div>
+
+          }
+
+          <!-- PRECIO REFERENCIAL SUGERIDO -->
+
+          <div class="reference-box">
+
+            <span>
+
+              Precio referencial sugerido +12%
+
+            </span>
+
+            <strong>
+
+              US$ {{ referenciaSugerida('USD') | number:'1.2-2' }}
+              · S/ {{ referenciaSugerida('PEN') | number:'1.2-2' }}
+
+            </strong>
+
+            <small>
+
+              Incluido IGV. Referencia interna.
+              No se publica automáticamente.
+
+            </small>
+
+          </div>
+          @if (referenciaConIGV('USD') !== null) {
+            <div class="reference-box">
+              <span>Precio referencial real con IGV</span>
+              <strong>US$ {{ referenciaConIGV('USD') | number:'1.2-2' }} · S/ {{ referenciaConIGV('PEN') | number:'1.2-2' }}</strong>
+            </div>
+          }
+
+
+
+              </div>
+            </div>
+          </section>
+          <section class="registro-section">
+            <h2>03 / Características y fotografía</h2>
+            <div class="media-grid">
+          <div class="form-group">
+
+            <label for="specs">
+
+              Especificaciones técnicas
+
+            </label>
+
+            <textarea id="specs" name="specs" rows="6" [(ngModel)]="form.specs"
+              placeholder="Procesador&#10;Memoria RAM&#10;Almacenamiento SSD&#10;Tarjeta gráfica&#10;Pantalla&#10;Sistema operativo">
+            </textarea>
+
+            <small class="help">
+
+              Escribe cada característica en una línea.
+
+            </small>
+
+          </div>
+
+          <!-- IMAGEN -->
+          <div class="image-upload">
+
+            @if (imagenPreview) {
+
+            <img [src]="imagenPreview" alt="Vista previa del producto" />
+
+            } @else {
+
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+
+            </svg>
+
+            <strong>Fotografía del producto</strong>
+
+            }
+
+            <label class="upload-label">
+
+              Seleccionar imagen
+
+              <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarImagen($event)" />
+
+            </label>
+
+            <small>JPG, PNG o WebP · Máximo 2 MB</small>
+
+            @if (archivo) {
+
+            <small>{{ archivo.name }}</small>
+
+            }
+
+          </div>
+
+            </div>
+          <!-- ESTADOS -->
+          <div class="checkbox-group">
+
+            <label>
+
+              <input name="active" type="checkbox" [(ngModel)]="form.active" />
+
+              Publicar en el catálogo
+
+            </label>
+
+            <label>
+
+              <input name="offer" type="checkbox" [(ngModel)]="form.offer" />
+
+              Marcar como destacado
+
+            </label>
+
+          </div>
+
+          </section>
+          <div class="form-actions">
+
+            <button type="submit" class="btn-primary" [disabled]="
+    busy() || cargando() ||
+    cargandoCosto() ||
+    productoForm.invalid ||
+    !costosValidos()
+  ">
+
+              {{ busy()
+              ? 'Guardando...'
+              : form.id
+              ? 'Actualizar producto'
+              : 'Guardar producto' }}
+
+            </button>
+            <button type="button" class="btn-secondary" [disabled]="busy()" (click)="volver()">
+
+              Cancelar
+
+            </button>
+
+          </div>
+
+        </fieldset>
+
+      </form>
+
+    </section>
+  }
+</section>

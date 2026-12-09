@@ -740,3 +740,20 @@ td {
   color: #64748b;
   margin-left: 3px;
 }
+.admin-page {
+  max-width: 1500px;
+  min-height: 600px;
+  margin: 0 auto;
+  padding: 25px 28px 40px;
+}
+/* ==========================================
+   RESPONSIVE - ANCHO ORIGINAL DEL SISTEMA
+========================================== */
+
+@media (max-width: 600px) {
+
+  .admin-page {
+    padding: 15px 12px 30px;
+  }
+
+}

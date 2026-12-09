@@ -60,16 +60,37 @@
 
     </ul>
 
-    <div class="stock"
-      [class.no-stock]="product().stock === 0">
+<!-- STOCK Y PART NUMBER -->
 
-      <span class="stock-dot"></span>
+<div class="product-identification">
 
-      {{ product().stock > 0
-        ? 'Stock: ' + product().stock + ' unidades'
-        : 'Sin stock disponible' }}
+  <div class="stock"
+    [class.no-stock]="product().stock === 0">
 
-    </div>
+    <span class="stock-dot"></span>
+
+    {{ product().stock > 0
+      ? 'Stock: ' + product().stock +
+        (product().stock === 1 ? ' unidad' : ' unidades')
+      : 'Sin stock disponible' }}
+
+  </div>
+
+  @if (product().part_number) {
+
+    <span class="part-number"
+      [title]="product().part_number">
+
+      PN: {{ product().part_number }}
+
+    </span>
+
+  }
+
+</div>
+
+
+
 <div class="price-section">
 
   @if (

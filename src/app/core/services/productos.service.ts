@@ -12,6 +12,36 @@ import {
 
 import { demo } from '../../../data';
 
+export interface ProductoImportacion {
+
+  name: string;
+
+  part_number: string;
+
+  brand: string;
+
+  category: string;
+
+  stock: number;
+
+  purchase_cost: number;
+
+  profit_percentage: number;
+
+  specs?: string;
+
+}
+
+export interface ResultadoImportacion {
+
+  total: number;
+
+  nuevos: number;
+
+  actualizados: number;
+
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -45,7 +75,26 @@ export class ProductosService {
     );
 
   }
+async obtenerPorId(id: number): Promise<Product> {
 
+  const { data, error } = await this.db
+    .from('products')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  const producto = data as Product;
+
+  return {
+    ...producto,
+    photo: await this.obtenerImagen(producto.image)
+  };
+
+}
   // =====================================
   // OBTENER IMAGEN
   // =====================================
@@ -240,7 +289,6 @@ async obtenerCosto(
 
 }
 
-
 // ==========================================
 // GUARDAR PRODUCTO CON COSTOS
 // ==========================================
@@ -251,14 +299,18 @@ async guardarConCostos(
 
   costo: ProductCostInput | null,
 
-  file: File | null = null
+  file: File | null = null,
+
+  modo: 'automatico' | 'manual' = 'automatico'
 
 ): Promise<number> {
 
   const {
+
     id,
     photo,
     ...payload
+
   } = product;
 
 
@@ -287,6 +339,26 @@ async guardarConCostos(
   }
 
 
+  // VALIDAR COSTO EN MODO MANUAL
+
+  if (
+
+    modo === 'manual' &&
+
+    (
+      costo === null ||
+      costo.purchase_cost <= 0
+    )
+
+  ) {
+
+    throw new Error(
+      'Ingresa el costo de compra.'
+    );
+
+  }
+
+
   // SUBIR IMAGEN
 
   let uploaded = '';
@@ -300,27 +372,48 @@ async guardarConCostos(
   }
 
 
-  // GUARDAR PRODUCTO Y COSTOS
+  // GUARDAR PRODUCTO
 
-  const { data, error } = await this.db.rpc(
+  const { data, error } =
 
-    'guardar_producto_con_costos',
+    modo === 'manual'
 
-    {
+      ? await this.db.rpc(
 
-      p_id: id || 0,
+          'guardar_producto_manual_con_costos',
 
-      p_producto: payload,
+          {
 
-      p_costo:
-        costo?.purchase_cost ?? null,
+            p_id: id || 0,
 
-      p_ganancia:
-        costo?.profit_percentage ?? null
+            p_producto: payload,
 
-    }
+            p_costo:
+              costo?.purchase_cost ?? null
 
-  );
+          }
+
+        )
+
+      : await this.db.rpc(
+
+          'guardar_producto_con_costos',
+
+          {
+
+            p_id: id || 0,
+
+            p_producto: payload,
+
+            p_costo:
+              costo?.purchase_cost ?? null,
+
+            p_ganancia:
+              costo?.profit_percentage ?? null
+
+          }
+
+        );
 
 
   if (error) {
@@ -332,7 +425,6 @@ async guardarConCostos(
   return Number(data);
 
 }
-
   // =====================================
   // ELIMINAR PRODUCTO
   // =====================================
@@ -351,6 +443,48 @@ async guardarConCostos(
     }
 
   }
+
+// ==========================================
+// IMPORTAR PRODUCTOS DESDE EXCEL
+// ==========================================
+
+async importarExcel(
+
+  productos: ProductoImportacion[]
+
+): Promise<ResultadoImportacion> {
+
+  if (
+    !Array.isArray(productos) ||
+    productos.length === 0 ||
+    productos.length > 1000
+  ) {
+
+    throw new Error(
+      'Debes importar entre 1 y 1000 productos.'
+    );
+
+  }
+
+  const { data, error } = await this.db.rpc(
+
+    'importar_productos_excel',
+
+    {
+      p_productos: productos
+    }
+
+  );
+
+  if (error) {
+
+    throw error;
+
+  }
+
+  return data as ResultadoImportacion;
+
+}
 
   // =====================================
   // IMPORTAR PRODUCTOS DE EJEMPLO

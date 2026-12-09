@@ -62,12 +62,32 @@ export class ProductCardComponent {
     calcularDescuento(this.product())
   );
 
-  readonly especificaciones = computed(() =>
-    (this.product().specs || '')
-      .split('\n')
-      .map(s => s.trim())
-      .filter(Boolean)
-  );
+readonly especificaciones = computed(() => {
+
+  const pn = (this.product().part_number ?? '')
+    .trim()
+    .toUpperCase();
+
+  return (this.product().specs || '')
+
+    .split(/\r?\n/)
+
+    .map(s => s.trim())
+
+    .filter(Boolean)
+
+    .filter(spec => {
+
+      const texto = spec
+        .replace(/^(PN|P\/N|PART NUMBER|NÚMERO DE PARTE)\s*:\s*/i, '')
+        .trim()
+        .toUpperCase();
+
+      return !pn || texto !== pn;
+
+    });
+
+});
 
   readonly whatsapp = computed(() =>
     generarWhatsApp(

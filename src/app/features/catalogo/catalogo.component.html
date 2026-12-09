@@ -35,10 +35,7 @@
 
     <!-- CARRUSEL PRINCIPAL -->
 
-    <app-featured-carousel
-      [productos]="destacados()"
-      [rate]="rate()">
-    </app-featured-carousel>
+<app-featured-carousel></app-featured-carousel>
 
     <!-- NAVEGACIÓN DE CATEGORÍAS -->
 
@@ -121,7 +118,7 @@
     [ngModel]="orden()"
     (ngModelChange)="ordenar($event)">
 
-    <option value="recent">Más recientes</option>
+    <option value="recent">Destacados primero</option>
     <option value="price-asc">Menor precio</option>
     <option value="price-desc">Mayor precio</option>
     <option value="name">Nombre A-Z</option>

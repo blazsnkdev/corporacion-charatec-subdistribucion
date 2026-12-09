@@ -1,7 +1,5 @@
-
 import {
   Component,
-  input,
   signal,
   computed,
   OnInit,
@@ -10,17 +8,10 @@ import {
 
 import { CommonModule } from '@angular/common';
 
-import {
-  Product
-} from '../../../core/models/product.model';
-
-import {
-  convertirPrecio
-} from '../../utils/price.utils';
-
-import {
-  generarWhatsApp
-} from '../../utils/whatsapp.utils';
+interface Banner {
+  imagen: string;
+  alt: string;
+}
 
 @Component({
   selector: 'app-featured-carousel',
@@ -29,35 +20,63 @@ import {
   templateUrl: './featured-carousel.component.html',
   styleUrl: './featured-carousel.component.css'
 })
+
 export class FeaturedCarouselComponent
   implements OnInit, OnDestroy {
 
-  readonly productos = input.required<Product[]>();
+  // ==========================================
+  // IMAGENES PUBLICITARIAS
+  // ==========================================
 
-  readonly rate = input.required<number>();
+  readonly banners: Banner[] = [
+
+    {
+      imagen: '/banners/banner-01.webp',
+      alt: 'Promoción Corporación Charatec 01'
+    },
+
+    {
+      imagen: '/banners/banner-02.webp',
+      alt: 'Promoción Corporación Charatec 02'
+    },
+
+    {
+      imagen: '/banners/banner-03.webp',
+      alt: 'Promoción Corporación Charatec 03'
+    }
+
+  ];
 
   readonly indice = signal(0);
 
   readonly pausado = signal(false);
 
+  readonly mouseEncima = signal(false);
+
+  readonly focoDentro = signal(false);
+
   private timer?: ReturnType<typeof setInterval>;
 
-  readonly destacado = computed(() => {
+  readonly bannerActual = computed(() =>
+    this.banners[this.indice()] ?? null
+  );
 
-    const lista = this.productos();
-
-    if (!lista.length) return null;
-
-    return lista[this.indice() % lista.length];
-
-  });
+  // ==========================================
+  // REPRODUCCION AUTOMATICA
+  // ==========================================
 
   ngOnInit(): void {
 
     this.timer = setInterval(() => {
 
-      if (!this.pausado()) {
+      if (
+        !this.pausado() &&
+        !this.mouseEncima() &&
+        !this.focoDentro()
+      ) {
+
         this.siguiente();
+
       }
 
     }, 6000);
@@ -70,11 +89,15 @@ export class FeaturedCarouselComponent
 
   }
 
+  // ==========================================
+  // NAVEGACION
+  // ==========================================
+
   anterior(): void {
 
-    const total = this.productos().length;
+    const total = this.banners.length;
 
-    if (!total) return;
+    if (total <= 1) return;
 
     this.indice.update(i =>
       (i - 1 + total) % total
@@ -84,9 +107,9 @@ export class FeaturedCarouselComponent
 
   siguiente(): void {
 
-    const total = this.productos().length;
+    const total = this.banners.length;
 
-    if (!total) return;
+    if (total <= 1) return;
 
     this.indice.update(i =>
       (i + 1) % total
@@ -96,26 +119,20 @@ export class FeaturedCarouselComponent
 
   seleccionar(index: number): void {
 
-    this.indice.set(index);
+    if (
+      index >= 0 &&
+      index < this.banners.length
+    ) {
+
+      this.indice.set(index);
+
+    }
 
   }
 
-  precio(producto: Product): number {
+  cambiarPausa(): void {
 
-    return convertirPrecio(
-      producto,
-      'USD',
-      this.rate()
-    );
-
-  }
-
-  whatsapp(producto: Product): string {
-
-    return generarWhatsApp(
-      producto,
-      this.rate()
-    );
+    this.pausado.update(valor => !valor);
 
   }
 

@@ -1,0 +1,12 @@
+<div class="overlay" (keydown.escape)="!busy() && cerrar.emit()">
+<section class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-importacion">
+<header><div><h2 id="titulo-importacion">Importar productos desde Excel</h2><p>Tipo de cambio: S/ {{ rate | number:'1.2-4' }} · IGV 18%</p></div><button type="button" [disabled]="busy()" (click)="cerrar.emit()" aria-label="Cerrar">✕</button></header>
+<div class="toolbar"><button type="button" [disabled]="busy()" (click)="plantilla()">↓ Descargar plantilla</button><label class="upload" [class.disabled]="busy()">Seleccionar Excel<input type="file" accept=".xlsx" [disabled]="busy()" (change)="leer($event)"></label></div>
+<p class="note">Los costos y la ganancia se usan para recalcular los precios. Las columnas calculadas se verifican cuando contienen valores. Nuevos productos ocultos; existentes conservan imágenes y publicación.</p>
+@if (archivo()) {<p>{{ archivo() }}</p>}
+@if (busy()) {<p role="status">Procesando...</p>}
+<div class="stats"><div>Válidos<strong>{{ filas().length }}</strong></div><div>Nuevos<strong>{{ nuevos() }}</strong></div><div>Existentes<strong>{{ existentes() }}</strong></div><div>Errores<strong class="red">{{ errores().length }}</strong></div></div>
+@if (errores().length) {<div class="errors" role="alert"><strong>Corrige el archivo antes de importar:</strong>@for (error of errores();track $index){<p>{{error}}</p>}</div>}
+@if (filas().length) {<div class="table-wrap"><table><thead><tr><th>Part Number</th><th>Artículo</th><th>Stock</th><th>Venta USD IGV</th><th>Venta PEN IGV</th><th>Acción</th></tr></thead><tbody>@for (p of visibles();track p.part_number){<tr><td>{{p.part_number}}</td><td>{{p.name}}</td><td>{{p.stock}}</td><td>{{venta(p)|number:'1.2-2'}}</td><td>{{venta(p)*rate|number:'1.2-2'}}</td><td>{{existe(p)?'Actualizar':'Nuevo'}}</td></tr>}</tbody></table></div><div class="pagination"><button [disabled]="pagina()<=1||busy()" (click)="anterior()">Anterior</button><span>{{pagina()}} / {{paginas()}}</span><button [disabled]="pagina()>=paginas()||busy()" (click)="siguiente()">Siguiente</button></div>}
+<footer><button type="button" [disabled]="busy()" (click)="cerrar.emit()">Cancelar</button><button type="button" class="primary" [disabled]="busy()||!!errores().length||!filas().length" (click)="confirmar()">Confirmar importación</button></footer>
+</section></div>

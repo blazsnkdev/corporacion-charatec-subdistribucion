@@ -1,4 +1,3 @@
-
 export interface ProductCost {
 
   product_id: number;
@@ -6,6 +5,8 @@ export interface ProductCost {
   purchase_cost: number;
 
   profit_percentage: number;
+
+  pricing_mode?: 'automatico' | 'manual';
 
   updated_at?: string;
 

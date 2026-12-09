@@ -1,123 +1,93 @@
-
 :host {
   display: block;
-}
-
-.carousel {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    115deg, #080c14, #092574 65%, #003bff
-  );
-  border-radius: 9px;
-  color: #fff;
-}
-
-.slide {
-  min-height: 335px;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  align-items: center;
-  gap: 30px;
-  padding: 35px 65px 50px;
-}
-
-.slide-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  width: 100%;
   min-width: 0;
 }
 
-.eyebrow {
-  color: #b7caff;
-  font-size: 10px;
-  letter-spacing: 1px;
-  font-weight: 800;
-}
+/* ==========================================
+   CARRUSEL PUBLICITARIO
+========================================== */
 
-.brand {
-  color: #dce7ff;
-  font-size: 13px;
-  font-weight: 700;
-  margin-top: 20px;
-}
+.carousel {
+  position: relative;
 
-.slide h1 {
-  font-size: clamp(23px, 2.5vw, 38px);
-  line-height: 1.2;
-  margin: 10px 0 15px;
-  overflow-wrap: anywhere;
-}
+  width: 100%;
+  aspect-ratio: 4 / 1;
 
-.slide-specs {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #c9d8fa;
-  max-height: 70px;
   overflow: hidden;
+
+  background: #080c14;
+  border-radius: 9px;
+  isolation: isolate;
 }
 
-.slide-price {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 20px 0;
-}
+/* ==========================================
+   BANNERS
+========================================== */
 
-.slide-price strong {
-  font-size: 31px;
-}
+.banner-slide {
+  position: absolute;
+  inset: 0;
 
-.slide-price small {
-  font-size: 11px;
-  color: #dce7ff;
-}
-
-.btn-quote {
-  color: #003bff;
-  background: #fff;
-  padding: 12px 18px;
-  border-radius: 5px;
-  font-weight: 700;
-  font-size: 12px;
-  text-decoration: none;
-}
-
-.slide-image {
-  display: grid;
-  place-items: center;
-  background: #fff;
-  border-radius: 10px;
-  height: 260px;
-  padding: 18px;
-}
-
-.slide-image img {
   width: 100%;
   height: 100%;
-  min-height: 0;
-  object-fit: contain;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transition:
+    opacity .6s ease,
+    visibility .6s ease;
 }
+
+.banner-slide.active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+}
+
+.banner-slide img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  user-select: none;
+}
+
+/* ==========================================
+   FLECHAS
+========================================== */
 
 .arrow {
   position: absolute;
+  z-index: 3;
+
   top: 50%;
   transform: translateY(-50%);
+
   display: grid;
   place-items: center;
-  border: 1px solid #ffffff40;
-  border-radius: 50%;
-  color: #fff;
-  background: #ffffff15;
+
   width: 34px;
   height: 34px;
+
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+
+  color: #ffffff;
+  background: #00000040;
+
   font-size: 27px;
+
+  cursor: pointer;
+  transition: background .2s ease;
 }
 
 .arrow:hover {
-  background: #ffffff30;
+  background: #003bff;
 }
 
 .prev {
@@ -128,77 +98,122 @@
   right: 12px;
 }
 
+/* ==========================================
+   CONTROLES INFERIORES
+========================================== */
+
 .carousel-controls {
   position: absolute;
-  bottom: 13px;
-  left: 0;
-  right: 0;
+  z-index: 3;
+
+  bottom: 12px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
   display: flex;
   justify-content: center;
   align-items: center;
+
   gap: 8px;
-  flex-wrap: wrap;
+  padding: 8px 12px;
+
+  background: #00000030;
+  border-radius: 20px;
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
   border-radius: 50%;
   border: none;
+
   padding: 0;
-  background: #ffffff50;
+
+  background: #ffffff70;
+
+  cursor: pointer;
+  transition: .2s ease;
 }
 
 .dot.active {
-  background: #fff;
+  background: #ffffff;
+
   width: 22px;
   border-radius: 10px;
 }
 
 .pause-button {
-  color: #fff;
+  color: #ffffff;
+
   border: none;
   background: transparent;
+
+  font-family: inherit;
   font-size: 10px;
+
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.welcome-banner {
-  padding: 45px 35px;
+button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
-.welcome-banner h1 {
-  font-size: 32px;
-  margin: 15px 0;
-}
-
-.welcome-banner p {
-  color: #dce7ff;
-  font-size: 13px;
-  line-height: 1.7;
-}
+/* ==========================================
+   RESPONSIVE
+========================================== */
 
 @media (max-width: 750px) {
 
-  .slide {
-    grid-template-columns: 1fr;
-    padding: 30px 50px 55px;
+  .carousel {
+    border-radius: 6px;
   }
 
-  .slide-image {
-    height: 210px;
-    grid-row: 1;
+  .arrow {
+    width: 27px;
+    height: 27px;
+    font-size: 21px;
   }
 
-  .slide-price strong {
-    font-size: 26px;
+  .prev {
+    left: 6px;
   }
 
-  .welcome-banner {
-    padding: 30px 25px;
+  .next {
+    right: 6px;
   }
 
-  .welcome-banner h1 {
-    font-size: 25px;
+  .carousel-controls {
+    bottom: 5px;
+    padding: 5px 9px;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .dot.active {
+    width: 15px;
+  }
+
+  .pause-button {
+    font-size: 9px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .banner-slide,
+  .dot {
+    transition: none;
   }
 
 }
