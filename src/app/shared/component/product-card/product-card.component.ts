@@ -1,11 +1,15 @@
-
 import {
   Component,
   input,
-  computed
+  computed,
+  inject
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
+
+import {
+  AuthService
+} from '../../../core/services/auth.service';
 
 import {
   Product
@@ -20,6 +24,7 @@ import {
   generarWhatsApp
 } from '../../utils/whatsapp.utils';
 
+
 @Component({
   selector: 'app-product-card',
   standalone: true,
@@ -29,9 +34,18 @@ import {
 })
 export class ProductCardComponent {
 
+  private readonly authService =
+    inject(AuthService);
+
+
   readonly product = input.required<Product>();
 
   readonly rate = input.required<number>();
+
+
+  // ==========================================
+  // PRECIOS
+  // ==========================================
 
   readonly precioUSD = computed(() =>
     convertirPrecio(
@@ -62,43 +76,71 @@ export class ProductCardComponent {
     calcularDescuento(this.product())
   );
 
-readonly especificaciones = computed(() => {
 
-  const pn = (this.product().part_number ?? '')
-    .trim()
-    .toUpperCase();
+  // ==========================================
+  // ESPECIFICACIONES
+  // ==========================================
 
-  return (this.product().specs || '')
+  readonly especificaciones = computed(() => {
 
-    .split(/\r?\n/)
+    const pn = (this.product().part_number ?? '')
+      .trim()
+      .toUpperCase();
 
-    .map(s => s.trim())
+    return (this.product().specs || '')
 
-    .filter(Boolean)
+      .split(/\r?\n/)
 
-    .filter(spec => {
+      .map(s => s.trim())
 
-      const texto = spec
-        .replace(/^(PN|P\/N|PART NUMBER|NÚMERO DE PARTE)\s*:\s*/i, '')
-        .trim()
-        .toUpperCase();
+      .filter(Boolean)
 
-      return !pn || texto !== pn;
+      .filter(spec => {
 
-    });
+        const texto = spec
+          .replace(
+            /^(PN|P\/N|PART NUMBER|NÚMERO DE PARTE)\s*:\s*/i,
+            ''
+          )
+          .trim()
+          .toUpperCase();
 
-});
+        return !pn || texto !== pn;
+
+      });
+
+  });
+
+
+  // ==========================================
+  // COTIZACION POR WHATSAPP
+  // ==========================================
 
   readonly whatsapp = computed(() =>
+
     generarWhatsApp(
+
       this.product(),
-      this.rate()
+
+      this.rate(),
+
+      this.authService.nombreCompleto(),
+
+      this.authService.user()
+
     )
+
   );
+
+
+  // ==========================================
+  // OCULTAR IMAGEN NO DISPONIBLE
+  // ==========================================
 
   ocultarImagen(event: Event): void {
 
-    const imagen = event.target as HTMLImageElement;
+    const imagen =
+      event.target as HTMLImageElement;
 
     imagen.style.display = 'none';
 

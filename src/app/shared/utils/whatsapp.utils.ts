@@ -9,7 +9,9 @@ import {
 
 export function generarWhatsApp(
   product: Product,
-  rate: number
+  rate: number,
+  nombre: string = '',
+  correo: string = ''
 ): string {
 
   const usd = convertirPrecio(

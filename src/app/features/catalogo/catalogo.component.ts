@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -103,105 +102,105 @@ export class CatalogoComponent implements OnInit {
 
   readonly filtrados = computed(() => {
 
-  const texto = this.busqueda()
-    .trim().toLowerCase();
+    const texto = this.busqueda()
+      .trim().toLowerCase();
 
-  const categoria = this.categoria();
+    const categoria = this.categoria();
 
-  const marca = this.marca();
+    const marca = this.marca();
 
-  const orden = this.orden();
+    const orden = this.orden();
 
-  const stock = this.soloStock();
+    const stock = this.soloStock();
 
-  const rate = this.rate();
+    const rate = this.rate();
 
-  const lista = this.productos().filter(p => {
+    const lista = this.productos().filter(p => {
 
-    const contenido =
-      `${p.id} ${p.name} ${p.part_number ?? ''} ${p.brand} ${p.category} ${p.specs}`
-        .toLowerCase();
+      const contenido =
+        `${p.id} ${p.name} ${p.part_number ?? ''} ${p.brand} ${p.category} ${p.specs}`
+          .toLowerCase();
 
-    return p.active &&
-      contenido.includes(texto) &&
-      (!categoria || p.category === categoria) &&
-      (!marca || p.brand === marca) &&
-      (!stock || p.stock > 0);
+      return p.active &&
+        contenido.includes(texto) &&
+        (!categoria || p.category === categoria) &&
+        (!marca || p.brand === marca) &&
+        (!stock || p.stock > 0);
 
-  });
+    });
 
-  switch (orden) {
+    switch (orden) {
 
-    case 'price-asc':
+      case 'price-asc':
 
-      if (rate > 0) {
+        if (rate > 0) {
 
-        lista.sort((a, b) =>
-          convertirPrecio(a, 'USD', rate) -
-          convertirPrecio(b, 'USD', rate)
-        );
-
-      }
-
-      break;
-
-    case 'price-desc':
-
-      if (rate > 0) {
-
-        lista.sort((a, b) =>
-          convertirPrecio(b, 'USD', rate) -
-          convertirPrecio(a, 'USD', rate)
-        );
-
-      }
-
-      break;
-
-    case 'name':
-
-      lista.sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
-
-      break;
-
-    case 'stock':
-
-      lista.sort((a, b) =>
-        b.stock - a.stock
-      );
-
-      break;
-
-    // ==========================================
-    // DESTACADOS PRIMERO Y LUEGO MÁS RECIENTES
-    // ==========================================
-
-    default:
-
-      lista.sort((a, b) => {
-
-        const prioridad =
-          Number(b.offer) - Number(a.offer);
-
-        if (prioridad !== 0) {
-
-          return prioridad;
+          lista.sort((a, b) =>
+            convertirPrecio(a, 'USD', rate) -
+            convertirPrecio(b, 'USD', rate)
+          );
 
         }
 
-        return b.id - a.id;
+        break;
 
-      });
+      case 'price-desc':
 
-      break;
+        if (rate > 0) {
 
-  }
+          lista.sort((a, b) =>
+            convertirPrecio(b, 'USD', rate) -
+            convertirPrecio(a, 'USD', rate)
+          );
 
-  return lista;
+        }
 
-});
+        break;
+
+      case 'name':
+
+        lista.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+
+        break;
+
+      case 'stock':
+
+        lista.sort((a, b) =>
+          b.stock - a.stock
+        );
+
+        break;
+
+      // ==========================================
+      // DESTACADOS PRIMERO Y LUEGO MÁS RECIENTES
+      // ==========================================
+
+      default:
+
+        lista.sort((a, b) => {
+
+          const prioridad =
+            Number(b.offer) - Number(a.offer);
+
+          if (prioridad !== 0) {
+
+            return prioridad;
+
+          }
+
+          return b.id - a.id;
+
+        });
+
+        break;
+
+    }
+
+    return lista;
+
+  });
 
   readonly totalPaginas = computed(() =>
     Math.max(
