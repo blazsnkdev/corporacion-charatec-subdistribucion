@@ -1,4 +1,3 @@
-
 import {
   Component,
   inject,
@@ -30,10 +29,6 @@ import {
   PopupService
 } from '../../core/services/popup.service';
 
-
-// ==========================================
-// MODELOS DEL MENU
-// ==========================================
 
 interface NavChild {
 
@@ -69,10 +64,6 @@ interface NavItem {
 export class HeaderComponent {
 
 
-  // ==========================================
-  // SERVICIOS
-  // ==========================================
-
   readonly authService = inject(AuthService);
 
   private readonly router = inject(Router);
@@ -87,10 +78,6 @@ export class HeaderComponent {
     inject(DestroyRef);
 
 
-  // ==========================================
-  // ESTADOS DEL HEADER
-  // ==========================================
-
   readonly menuAbierto = signal(false);
 
   readonly submenuAbierto =
@@ -101,11 +88,6 @@ export class HeaderComponent {
   readonly mensajeError = signal('');
 
   readonly rutaActual = signal(this.router.url);
-
-
-  // ==========================================
-  // CONSTRUCTOR
-  // ==========================================
 
   constructor() {
 
@@ -134,9 +116,6 @@ export class HeaderComponent {
   }
 
 
-  // ==========================================
-  // RUTA PRINCIPAL DEL LOGO
-  // ==========================================
 
   readonly rutaLogo = computed(() =>
 
@@ -213,17 +192,9 @@ export class HeaderComponent {
           route: '/login',
           icon: 'login',
           exact: true
-        },
-        {
-          id: 'registro',
-          label: 'Crear cuenta',
-          route: '/registro',
-          icon: 'user-plus',
-          exact: true
         }
       ];
     }
-
     // CUENTAS BLOQUEADAS O SIN PERFIL
     if (auth.bloqueado() || auth.sinPerfil()) {
       return [];
@@ -244,11 +215,9 @@ export class HeaderComponent {
         {
           id: 'usuarios',
           label: 'Usuarios',
+          route: '/admin/usuarios',
           icon: 'users',
-          children: [
-            { label: 'Distribuidores', route: '/admin/distribuidores', icon: 'building' },
-            { label: 'Clientes particulares', route: '/admin/clientes', icon: 'user' }
-          ]
+          exact: true
         },
         // SORTEOS
 

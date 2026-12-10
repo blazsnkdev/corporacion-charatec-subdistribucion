@@ -1,0 +1,783 @@
+<section class="usuarios-page">
+
+  <!-- ENCABEZADO -->
+
+  <div class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        CORPORACIÓN CHARATEC / ADMINISTRACIÓN
+      </span>
+
+      <h1>Gestión de usuarios</h1>
+
+      <p>
+        Administra las cuentas y accesos al catálogo mayorista.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="cargando() || procesando()"
+        (click)="cargarUsuarios()">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M20 7v5h-5M4 17v-5h5"/>
+          <path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"/>
+        </svg>
+
+        Actualizar
+
+      </button>
+
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="cargando() || procesando()"
+        (click)="nuevoUsuario()">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-3a7 7 0 0 1 14 0v3M19 8v6M16 11h6"/>
+        </svg>
+
+        Nuevo usuario
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ESTADISTICAS -->
+
+  <div class="stats-grid">
+
+    <article class="stat-card">
+
+      <div class="stat-icon blue">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 4a4 4 0 0 1 0 8M22 21v-3a7 7 0 0 0-4-6"/>
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+        <span>Total usuarios</span>
+        <strong>{{ total() }}</strong>
+      </div>
+
+    </article>
+
+
+    <article class="stat-card">
+
+      <div class="stat-icon green">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-3a7 7 0 0 1 14 0v3M16 11l2 2 4-4"/>
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+        <span>Activos</span>
+        <strong class="text-green">{{ activos() }}</strong>
+      </div>
+
+    </article>
+
+
+    <article class="stat-card">
+
+      <div class="stat-icon orange">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+        <span>Pendientes</span>
+        <strong class="text-orange">{{ pendientes() }}</strong>
+      </div>
+
+    </article>
+
+
+    <article class="stat-card">
+
+      <div class="stat-icon red">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M2 21v-3a7 7 0 0 1 14 0v3M17 9l5 5M22 9l-5 5"/>
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+        <span>Bloqueados</span>
+        <strong class="text-red">{{ bloqueados() }}</strong>
+      </div>
+
+    </article>
+
+  </div>
+
+
+  <!-- PANEL PRINCIPAL -->
+
+  <section class="usuarios-panel">
+
+    <div class="panel-heading">
+
+      <h2>Listado de usuarios</h2>
+
+      <p>
+        Gestiona las credenciales y permisos de acceso.
+      </p>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <div class="filters-bar">
+
+      <div class="search-wrapper">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m16 16 5 5"/>
+        </svg>
+
+        <input
+          type="search"
+          placeholder="Buscar RUC, empresa o correo..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="cambiarBusqueda($event)">
+
+      </div>
+
+      <select
+        class="filter-select"
+        [ngModel]="filtro()"
+        (ngModelChange)="cambiarFiltro($event)">
+
+        <option value="all">
+          Todos los estados
+        </option>
+
+        <option value="approved">
+          Activos
+        </option>
+
+        <option value="pending">
+          Pendientes
+        </option>
+
+        <option value="blocked">
+          Bloqueados
+        </option>
+
+      </select>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="limpiarFiltros()">
+
+        Limpiar filtros
+
+      </button>
+
+    </div>
+
+
+    <!-- CONTENIDO -->
+
+    @if (cargando()) {
+
+      <div class="empty-state">
+
+        <span class="spinner"></span>
+
+        <p>Cargando usuarios...</p>
+
+      </div>
+
+    } @else if (mensajeError()) {
+
+      <div class="empty-state">
+
+        <p class="text-red">{{ mensajeError() }}</p>
+
+        <button
+          class="btn-secondary"
+          (click)="cargarUsuarios()">
+
+          Reintentar
+
+        </button>
+
+      </div>
+
+    } @else if (!filtrados().length) {
+
+      <div class="empty-state">
+
+        <h3>No se encontraron usuarios</h3>
+
+        <p>
+          Registra una nueva cuenta o modifica los filtros.
+        </p>
+
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table class="usuarios-table">
+
+          <thead>
+
+            <tr>
+
+              <th>N°</th>
+              <th>Empresa / Razón social</th>
+              <th>RUC</th>
+              <th>Correo electrónico</th>
+              <th>WhatsApp</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              u of paginados();
+              track u.id;
+              let i = $index
+            ) {
+
+              <tr>
+
+                <td class="row-number">
+                  {{ primerRegistro() + i }}
+                </td>
+
+                <td>
+
+                  <div class="company-info">
+
+                    <div class="company-avatar">
+                      {{ iniciales(u) }}
+                    </div>
+
+                    <div class="company-name">
+
+                      <strong>{{ u.company }}</strong>
+
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>{{ u.ruc }}</td>
+
+                <td>{{ u.email || 'Sin correo' }}</td>
+
+                <td>{{ u.phone || '—' }}</td>
+
+                <td>
+
+                  <span
+                    class="status-badge"
+                    [class.status-active]="u.status === 'approved'"
+                    [class.status-blocked]="u.status === 'blocked'"
+                    [class.status-pending]="u.status === 'pending'">
+
+                    <span class="status-dot"></span>
+
+                    {{ nombreEstado(u.status) }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <div class="table-actions">
+
+                    <!-- EDITAR -->
+
+                    <button
+                      type="button"
+                      class="icon-button edit-button"
+                      title="Editar usuario"
+                      aria-label="Editar usuario"
+                      [disabled]="procesando()"
+                      (click)="editarUsuario(u)">
+
+                      <svg viewBox="0 0 24 24">
+                        <path d="m14 5 5 5M4 20l4-1L21 6l-3-3L5 16l-1 4z"/>
+                      </svg>
+
+                    </button>
+
+
+                    <!-- CONTRASEÑA -->
+
+                    <button
+                      type="button"
+                      class="icon-button key-button"
+                      title="Generar nueva contraseña"
+                      aria-label="Generar nueva contraseña"
+                      [disabled]="procesando()"
+                      (click)="regenerarPassword(u)">
+
+                      <svg viewBox="0 0 24 24">
+                        <circle cx="8" cy="8" r="5"/>
+                        <path d="m12 12 9 9M16 16l3-3M19 19l3-3"/>
+                      </svg>
+
+                    </button>
+
+
+                    <!-- BLOQUEAR / ACTIVAR -->
+
+                    <button
+                      type="button"
+                      class="icon-button"
+                      [class.block-button]="u.status === 'approved'"
+                      [class.activate-button]="u.status !== 'approved'"
+                      [attr.title]="u.status === 'approved'
+                        ? 'Bloquear usuario'
+                        : 'Activar usuario'"
+                      [attr.aria-label]="u.status === 'approved'
+                        ? 'Bloquear usuario'
+                        : 'Activar usuario'"
+                      [disabled]="procesando()"
+                      (click)="cambiarEstado(u)">
+
+                      <svg viewBox="0 0 24 24">
+
+                        <rect
+                          x="4"
+                          y="10"
+                          width="16"
+                          height="11"
+                          rx="2"/>
+
+                        @if (u.status === 'approved') {
+
+                          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                        } @else {
+
+                          <path d="M8 10V7a4 4 0 0 1 8 0"/>
+
+                        }
+
+                      </svg>
+
+                    </button>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- PAGINACION -->
+
+      <div class="pagination">
+
+        <span>
+          Mostrando {{ primerRegistro() }} -
+          {{ ultimoRegistro() }}
+          de {{ filtrados().length }} usuarios
+        </span>
+
+        <div class="pagination-controls">
+
+          <select
+            [ngModel]="tamanioPagina()"
+            (ngModelChange)="cambiarTamanioPagina($event)">
+
+            @for (cantidad of opcionesPagina; track cantidad) {
+
+              <option [ngValue]="cantidad">
+
+                {{ cantidad }} por página
+
+              </option>
+
+            }
+
+          </select>
+
+          <button
+            type="button"
+            [disabled]="pagina() <= 1"
+            (click)="paginaAnterior()">
+
+            ‹
+
+          </button>
+
+          <span>{{ pagina() }} / {{ totalPaginas() }}</span>
+
+          <button
+            type="button"
+            [disabled]="pagina() >= totalPaginas()"
+            (click)="paginaSiguiente()">
+
+            ›
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+
+  <!-- MODAL NUEVO USUARIO / EDITAR -->
+
+  @if (mostrarFormulario()) {
+
+    <div class="modal-overlay">
+
+      <section
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-usuario">
+
+        <div class="modal-header">
+
+          <div>
+
+            <h2 id="titulo-usuario">
+
+              {{ usuarioEditar()
+                ? 'Editar usuario'
+                : 'Nuevo usuario' }}
+
+            </h2>
+
+            <p>Datos de acceso al portal B2B.</p>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Cerrar"
+            [disabled]="procesando()"
+            (click)="cerrarFormulario()">
+
+            ×
+
+          </button>
+
+        </div>
+
+
+        <form (ngSubmit)="guardarUsuario()">
+
+          <div class="modal-body">
+
+            <div class="form-group">
+
+              <label for="ruc">Número de RUC *</label>
+
+              <input
+                id="ruc"
+                name="ruc"
+                type="text"
+                inputmode="numeric"
+                maxlength="11"
+                [(ngModel)]="formulario.ruc"
+                placeholder="Ingresa el RUC"
+                [disabled]="procesando()"
+                required>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="company">Razón social *</label>
+
+              <input
+                id="company"
+                name="company"
+                type="text"
+                maxlength="150"
+                [(ngModel)]="formulario.company"
+                placeholder="Nombre de la empresa"
+                [disabled]="procesando()"
+                required>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="email">Correo electrónico *</label>
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                maxlength="254"
+                [(ngModel)]="formulario.email"
+                placeholder="correo@empresa.com"
+                [readonly]="!!usuarioEditar()"
+                [disabled]="procesando()"
+                required>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="phone">
+
+                Celular / WhatsApp (opcional)
+
+              </label>
+
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                maxlength="9"
+                [(ngModel)]="formulario.phone"
+                placeholder="9XXXXXXXX"
+                [disabled]="procesando()">
+
+            </div>
+
+
+            @if (!usuarioEditar()) {
+
+              <div class="password-notice">
+
+                <svg viewBox="0 0 24 24">
+                  <circle cx="8" cy="8" r="5"/>
+                  <path d="m12 12 9 9M16 16l3-3"/>
+                </svg>
+
+                <div>
+
+                  <strong>Contraseña automática</strong>
+
+                  <p>
+                    El sistema generará una contraseña
+                    segura al registrar el usuario.
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div class="initial-status">
+
+                Estado inicial:
+
+                <strong class="text-green">ACTIVO</strong>
+
+              </div>
+
+            }
+
+          </div>
+
+
+          <div class="modal-footer">
+
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="procesando()"
+              (click)="cerrarFormulario()">
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="procesando()">
+
+              {{ procesando()
+                ? 'Guardando...'
+                : usuarioEditar()
+                  ? 'Guardar cambios'
+                  : 'Crear usuario' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+    </div>
+
+  }
+
+
+  <!-- MODAL CREDENCIALES -->
+
+  @if (credenciales(); as datos) {
+
+    <div class="modal-overlay">
+
+      <section
+        class="modal-card credentials-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-credenciales">
+
+        <div class="credentials-success">
+
+          <div class="success-icon">
+
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m8 12 3 3 5-6"/>
+            </svg>
+
+          </div>
+
+          <h2 id="titulo-credenciales">
+
+            Credenciales generadas
+
+          </h2>
+
+          <p>
+            Comparte estos datos con el titular de la cuenta.
+          </p>
+
+        </div>
+
+        <div class="modal-body">
+
+          <div class="credential-field">
+
+            <label>Correo electrónico</label>
+
+            <strong>{{ datos.email }}</strong>
+
+          </div>
+
+          <div class="credential-field">
+
+            <label>Contraseña generada</label>
+
+            <div class="password-value">
+
+              <input
+                [type]="mostrarPassword() ? 'text' : 'password'"
+                [value]="datos.password"
+                readonly>
+
+              <button
+                type="button"
+                class="icon-button"
+                [attr.aria-label]="mostrarPassword()
+                  ? 'Ocultar contraseña'
+                  : 'Mostrar contraseña'"
+                (click)="mostrarPassword.set(!mostrarPassword())">
+
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="security-notice">
+
+            La contraseña se muestra una sola vez.
+            Cópiala antes de cerrar esta ventana.
+
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="cerrarCredenciales()">
+
+            Cerrar
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="copiarCredenciales()">
+
+            <svg viewBox="0 0 24 24">
+              <rect x="8" y="8" width="12" height="12" rx="2"/>
+              <path d="M16 8V4H4v12h4"/>
+            </svg>
+
+            Copiar credenciales
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</section>

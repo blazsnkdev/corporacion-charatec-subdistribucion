@@ -14,6 +14,7 @@ import { adminGuard } from './core/guards/admin.guard';
 import { distributorGuard } from './core/guards/distributor.guard';
 import { pendingGuard } from './core/guards/pending.guard';
 
+
 export const routes: Routes = [
 
   {
@@ -52,15 +53,14 @@ export const routes: Routes = [
           ).then(m => m.LoginComponent)
       },
 
+      // ====================================
+      // REGISTRO PUBLICO DESHABILITADO
+      // ====================================
+
       {
         path: 'registro',
-
-        canActivate: [guestGuard],
-
-        loadComponent: () =>
-          import(
-            './features/auth/registro/registro.component'
-          ).then(m => m.RegistroComponent)
+        redirectTo: 'login',
+        pathMatch: 'full'
       },
 
       // ====================================
@@ -167,30 +167,33 @@ export const routes: Routes = [
           },
 
           // ====================================
-          // DISTRIBUIDORES
+          // NUEVO MODULO DE USUARIOS
+          // ====================================
+
+          {
+            path: 'usuarios',
+
+            loadComponent: () =>
+              import(
+                './features/admin/usuarios/usuarios.component'
+              ).then(m => m.UsuariosComponent)
+          },
+
+          // ====================================
+          // REDIRECCION ANTIGUOS DISTRIBUIDORES
           // ====================================
 
           {
             path: 'distribuidores',
-
-            loadComponent: () =>
-              import(
-                './features/admin/distribuidores/distribuidores.component'
-              ).then(m => m.DistribuidoresComponent)
+            redirectTo: 'usuarios',
+            pathMatch: 'full'
           },
 
           // ====================================
-          // CLIENTES
+          // CLIENTES PARTICULARES EXISTENTES
           // ====================================
 
-          {
-            path: 'clientes',
-
-            loadComponent: () =>
-              import(
-                './features/admin/clientes/clientes.component'
-              ).then(m => m.ClientesComponent)
-          },
+          
 
           // ====================================
           // SORTEOS

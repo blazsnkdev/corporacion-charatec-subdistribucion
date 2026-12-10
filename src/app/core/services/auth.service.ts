@@ -47,7 +47,7 @@ interface DistributorProfile {
   id: string;
   ruc: string;
   company: string;
-  phone: string;
+  phone: string | null;
   status: DistributorStatus;
 
 }
@@ -634,12 +634,14 @@ private async cargarSesion(): Promise<void> {
 
     }
 
+// ==========================================
+// USUARIO SIN PERFIL ADMINISTRATIVO
+// ==========================================
 
-    // ======================================
-    // CREAR PERFIL NUEVO
-    // ======================================
-
-    await this.crearPerfilDesdeMetadata(user);
+this.establecerUsuario(
+  user,
+  'unregistered'
+);
 
 
   } catch (error) {
@@ -1272,93 +1274,18 @@ private establecerUsuario(
   }
 
 
-  // ==========================================
-  // REGISTRO GENERAL REUTILIZABLE
-  // ==========================================
+private async registrarUsuario(
+  _email: string,
+  _password: string,
+  _metadata: Record<string, string>
+): Promise<boolean> {
 
-  private async registrarUsuario(
+  throw new Error(
+    'El registro público está deshabilitado. ' +
+    'Solicita tu acceso por WhatsApp.'
+  );
 
-    email: string,
-
-    password: string,
-
-    metadata: Record<string, string>
-
-  ): Promise<boolean> {
-
-    return this.ejecutarOperacionAuth(async () => {
-
-      const { data, error } =
-        await this.db.auth.signUp({
-
-          email,
-
-          password,
-
-          options: {
-
-            data: metadata,
-
-            emailRedirectTo:
-              window.location.origin
-
-          }
-
-        });
-
-      if (error) {
-
-        throw error;
-
-      }
-
-
-      // El usuario debe confirmar su correo.
-
-      if (!data.session) {
-
-        return false;
-
-      }
-
-
-      // Si Supabase devuelve una sesion activa,
-      // recuperar el perfil correspondiente.
-
-      try {
-
-        await this.refresh();
-
-        if (
-          !this.autenticado() ||
-          this.sinPerfil()
-        ) {
-
-          throw new Error(
-            'No se pudo completar el perfil del usuario.'
-          );
-
-        }
-
-        this._ready.set(true);
-
-        return true;
-
-      } catch (error) {
-
-        await this.db.auth.signOut()
-          .catch(() => { });
-
-        this.limpiarSesion();
-
-        throw error;
-
-      }
-
-    });
-
-  }
-
+}
 
   // ==========================================
   // REENVIAR CORREO DE CONFIRMACION

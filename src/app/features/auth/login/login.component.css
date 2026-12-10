@@ -1344,3 +1344,58 @@ a:focus-visible {
   }
 
 }
+
+/* ==========================================
+   SOLICITUD DE ACCESO B2B
+========================================== */
+
+.access-request {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.access-description {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.whatsapp-access {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border: 1px solid #16a34a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all .2s ease;
+}
+
+.whatsapp-access:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 4px 14px #16a34a26;
+}
+
+.whatsapp-access svg {
+  flex-shrink: 0;
+}
+
+.access-request .auth-note {
+  margin: 0;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.6;
+}

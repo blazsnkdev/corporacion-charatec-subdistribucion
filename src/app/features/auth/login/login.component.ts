@@ -7,8 +7,7 @@ import {
 
 import { FormsModule } from '@angular/forms';
 import {
-  Router,
-  RouterLink
+  Router
 } from '@angular/router';
 import {
   AuthService
@@ -21,8 +20,7 @@ import {
   selector: 'app-login',
   standalone: true,
   imports: [
-    FormsModule,
-    RouterLink
+    FormsModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
@@ -46,7 +44,19 @@ export class LoginComponent {
   email = '';
 
   password = '';
+// ==========================================
+// SOLICITUD DE ACCESO POR WHATSAPP
+// ==========================================
 
+private readonly whatsapp = '51943771361';
+
+readonly enlaceSolicitudAcceso =
+  `https://wa.me/${this.whatsapp}?text=` +
+  encodeURIComponent(
+    'Hola, deseo solicitar acceso al catálogo mayorista de Corporación Charatec.\n\n' +
+    'RUC:\n' +
+    'Correo electrónico:'
+  );
 
   // ==========================================
   // ESTADOS
@@ -330,31 +340,34 @@ export class LoginComponent {
   }
 
 
-  // ==========================================
-  // RECUPERACION DE CONTRASENA
-  // ==========================================
+async recuperarPassword(): Promise<void> {
 
-  async recuperarPassword(): Promise<void> {
+  if (
+    this.busy() ||
+    this.reenviandoCorreo()
+  ) return;
 
-    // Habilitaremos el envio del enlace cuando
-    // exista la pantalla restablecer-password.
+  const mensaje = encodeURIComponent(
 
-    if (this.busy()) {
+    'Hola, necesito recuperar el acceso a mi cuenta de Corporación Charatec B2B.\n\n' +
 
-      return;
+    `Correo electrónico: ${this.email.trim()}\n` +
 
-    }
+    'RUC:'
 
-    await this.popupService.warning(
+  );
 
-      'Recuperación de contraseña',
+  window.open(
 
-      'Por el momento, comunícate con nuestro equipo de atención para recuperar el acceso a tu cuenta.'
+    `https://wa.me/${this.whatsapp}?text=${mensaje}`,
 
-    );
+    '_blank',
 
-  }
+    'noopener,noreferrer'
 
+  );
+
+}
 
   // ==========================================
   // VALIDAR CORREO ELECTRONICO
