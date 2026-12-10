@@ -31,17 +31,17 @@ export class FeaturedCarouselComponent
   readonly banners: Banner[] = [
 
     {
-      imagen: '/banners/banner-01.webp',
+      imagen: '/banners/1ebd38cd-a805-4dca-a3ab-b1bd417cc79f.png',
       alt: 'Promoción Corporación Charatec 01'
     },
 
     {
-      imagen: '/banners/banner-02.webp',
+      imagen: '/banners/8645c48d-f299-4a9e-9ba0-39c9ca6b8cc6.png',
       alt: 'Promoción Corporación Charatec 02'
     },
 
     {
-      imagen: '/banners/banner-03.webp',
+      imagen: '/banners/26586abf-785b-418c-bd56-683ae30153c5.png',
       alt: 'Promoción Corporación Charatec 03'
     }
 
