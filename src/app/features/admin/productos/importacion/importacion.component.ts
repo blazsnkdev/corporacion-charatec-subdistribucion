@@ -53,8 +53,35 @@ export class ImportacionComponent {
         r.getCell(9).value={formula:`IF(D${i}="AUTOMATICO",ROUND(${base},2),ROUND(IF(E${i}="USD",H${i},H${i}/L${i}),2))`,result:this.red(this.usd(p))};
         r.getCell(10).value={formula:`IF(D${i}="AUTOMATICO",ROUND(${base}*L${i},2),ROUND(IF(E${i}="USD",H${i}*L${i},H${i}),2))`,result:this.red(this.usd(p)*this.rate)};
         for(const j of [6,7,8,9,10]) r.getCell(j).numFmt='0.00';
-        for(const j of [1,2,3,4,5,6,7,8,9,10,11,12]) {const editable=auto?[6,7].includes(j):j===8;r.getCell(j).fill={type:'pattern',pattern:'solid',fgColor:{argb:editable?'FFFFFFFF':([9,10].includes(j)?'FFEAF0FF':'FFF1F5F9')}};}
-      }
+// ==========================================
+// RESALTAR CELDAS EDITABLES EN AMARILLO
+// ==========================================
+
+for (const j of [1,2,3,4,5,6,7,8,9,10,11,12]) {
+
+  const editable = auto
+    ? [6,7].includes(j)
+    : j === 8;
+
+  r.getCell(j).fill = {
+
+    type: 'pattern',
+
+    pattern: 'solid',
+
+    fgColor: {
+
+      argb: editable
+        ? 'FFFFFF00'
+        : ([9,10].includes(j)
+          ? 'FFEAF0FF'
+          : 'FFF1F5F9')
+
+    }
+
+  };
+
+}      }
       ws.autoFilter='A1:L1'; wb.calcProperties.fullCalcOnLoad=true;
       const buf=await wb.xlsx.writeBuffer(); const url=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       const a=document.createElement('a');a.href=url;a.download='actualizacion_precios.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
