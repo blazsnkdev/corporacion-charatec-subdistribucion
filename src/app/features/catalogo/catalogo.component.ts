@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -53,6 +54,7 @@ import {
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css'
 })
+
 export class CatalogoComponent implements OnInit {
 
   readonly authService = inject(AuthService);
@@ -82,11 +84,37 @@ export class CatalogoComponent implements OnInit {
 
   readonly productosPorPagina = 12;
 
+
+  // ==========================================
+  // NORMALIZAR TEXTO PARA EL BUSCADOR
+  // ==========================================
+
+  private normalizarTexto(valor: unknown): string {
+
+    return String(valor ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  }
+
+
+  // ==========================================
+  // CATEGORIAS
+  // ==========================================
+
   readonly categorias = computed(() =>
     [...new Set(
       this.productos().map(p => p.category)
     )].sort()
   );
+
+
+  // ==========================================
+  // MARCAS
+  // ==========================================
 
   readonly marcas = computed(() =>
     [...new Set(
@@ -94,16 +122,29 @@ export class CatalogoComponent implements OnInit {
     )].sort()
   );
 
+
+  // ==========================================
+  // PRODUCTOS DESTACADOS
+  // ==========================================
+
   readonly destacados = computed(() =>
     this.productos()
       .filter(p => p.active && p.offer)
       .slice(0, 8)
   );
 
+
+  // ==========================================
+  // BUSCADOR INTELIGENTE Y FILTROS
+  // ==========================================
+
   readonly filtrados = computed(() => {
 
-    const texto = this.busqueda()
-      .trim().toLowerCase();
+    const palabras = this.normalizarTexto(
+      this.busqueda()
+    )
+      .split(/\s+/)
+      .filter(Boolean);
 
     const categoria = this.categoria();
 
@@ -117,17 +158,51 @@ export class CatalogoComponent implements OnInit {
 
     const lista = this.productos().filter(p => {
 
-      const contenido =
-        `${p.id} ${p.name} ${p.part_number ?? ''} ${p.brand} ${p.category} ${p.specs}`
-          .toLowerCase();
+      // CAMPOS DISPONIBLES PARA BUSCAR
+
+      const contenido = this.normalizarTexto([
+
+        p.id,
+        p.name,
+        p.part_number,
+        p.brand,
+        p.category,
+        p.specs
+
+      ].join(' '));
+
+
+      // TODAS LAS PALABRAS DEBEN COINCIDIR
+
+      const coincideBusqueda = palabras.every(
+        palabra => contenido.includes(palabra)
+      );
+
+
+      // FILTROS DEL CATALOGO
+
+      const coincideCategoria =
+        !categoria || p.category === categoria;
+
+      const coincideMarca =
+        !marca || p.brand === marca;
+
+      const coincideStock =
+        !stock || p.stock > 0;
+
 
       return p.active &&
-        contenido.includes(texto) &&
-        (!categoria || p.category === categoria) &&
-        (!marca || p.brand === marca) &&
-        (!stock || p.stock > 0);
+        coincideBusqueda &&
+        coincideCategoria &&
+        coincideMarca &&
+        coincideStock;
 
     });
+
+
+    // ==========================================
+    // ORDENAMIENTO DE PRODUCTOS
+    // ==========================================
 
     switch (orden) {
 
@@ -173,6 +248,7 @@ export class CatalogoComponent implements OnInit {
 
         break;
 
+
       // ==========================================
       // DESTACADOS PRIMERO Y LUEGO MÁS RECIENTES
       // ==========================================
@@ -202,6 +278,11 @@ export class CatalogoComponent implements OnInit {
 
   });
 
+
+  // ==========================================
+  // TOTAL DE PAGINAS
+  // ==========================================
+
   readonly totalPaginas = computed(() =>
     Math.max(
       1,
@@ -211,6 +292,11 @@ export class CatalogoComponent implements OnInit {
       )
     )
   );
+
+
+  // ==========================================
+  // PRODUCTOS PAGINADOS
+  // ==========================================
 
   readonly paginados = computed(() => {
 
@@ -225,18 +311,27 @@ export class CatalogoComponent implements OnInit {
 
   });
 
+
+  // ==========================================
+  // INICIALIZACION
+  // ==========================================
+
   async ngOnInit(): Promise<void> {
 
     await this.cargarCatalogo();
 
   }
 
+
+  // ==========================================
+  // CARGAR CATALOGO
+  // ==========================================
+
   async cargarCatalogo(): Promise<void> {
 
     this.cargando.set(true);
     this.error.set('');
 
-    // Evitar mantener datos anteriores si falla el acceso.
     this.productos.set([]);
     this.rate.set(0);
 
@@ -299,12 +394,22 @@ export class CatalogoComponent implements OnInit {
 
   }
 
+
+  // ==========================================
+  // SELECCIONAR CATEGORIA
+  // ==========================================
+
   seleccionarCategoria(value: string): void {
 
     this.categoria.set(value);
     this.pagina.set(1);
 
   }
+
+
+  // ==========================================
+  // BUSCADOR
+  // ==========================================
 
   buscar(value: string): void {
 
@@ -313,12 +418,22 @@ export class CatalogoComponent implements OnInit {
 
   }
 
+
+  // ==========================================
+  // SELECCIONAR MARCA
+  // ==========================================
+
   seleccionarMarca(value: string): void {
 
     this.marca.set(value);
     this.pagina.set(1);
 
   }
+
+
+  // ==========================================
+  // ORDENAR PRODUCTOS
+  // ==========================================
 
   ordenar(value: string): void {
 
@@ -327,12 +442,22 @@ export class CatalogoComponent implements OnInit {
 
   }
 
+
+  // ==========================================
+  // FILTRAR POR STOCK
+  // ==========================================
+
   cambiarStock(value: boolean): void {
 
     this.soloStock.set(value);
     this.pagina.set(1);
 
   }
+
+
+  // ==========================================
+  // LIMPIAR FILTROS
+  // ==========================================
 
   limpiarFiltros(): void {
 
@@ -345,13 +470,20 @@ export class CatalogoComponent implements OnInit {
 
   }
 
+
+  // ==========================================
+  // CAMBIAR PAGINA
+  // ==========================================
+
   cambiarPagina(value: number): void {
 
     if (
       value < 1 ||
       value > this.totalPaginas()
     ) {
+
       return;
+
     }
 
     this.pagina.set(value);

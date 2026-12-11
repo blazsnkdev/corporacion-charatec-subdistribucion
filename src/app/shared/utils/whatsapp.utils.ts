@@ -1,4 +1,3 @@
-
 import {
   Product
 } from '../../core/models/product.model';
