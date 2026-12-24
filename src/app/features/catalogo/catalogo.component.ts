@@ -1,7 +1,7 @@
-
 import {
   Component,
   OnInit,
+  OnDestroy,
   inject,
   signal,
   computed
@@ -9,6 +9,7 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CatalogoPortadaService } from '../../core/services/catalogo-portada.service';
 
 import {
   Router
@@ -55,7 +56,9 @@ import {
   styleUrl: './catalogo.component.css'
 })
 
-export class CatalogoComponent implements OnInit {
+export class CatalogoComponent implements OnInit, OnDestroy {
+
+  readonly portada = inject(CatalogoPortadaService);
 
   readonly authService = inject(AuthService);
 
@@ -69,20 +72,46 @@ export class CatalogoComponent implements OnInit {
 
   readonly productos = signal<Product[]>([]);
 
-  readonly rate = signal(0);
+  readonly rate = this.portada.rate;
 
   readonly cargando = signal(true);
   readonly error = signal('');
 
-  readonly busqueda = signal('');
+  readonly busqueda = this.portada.busqueda;
   readonly categoria = signal('');
   readonly marca = signal('');
   readonly orden = signal('recent');
-  readonly soloStock = signal(false);
+  readonly soloStock = this.portada.soloStock;
 
-  readonly pagina = signal(1);
+  readonly pagina = this.portada.pagina;
 
   readonly productosPorPagina = 12;
+  readonly vista = signal<'inicio' | 'todos' | 'ofertas' | 'recientes'>('inicio');
+
+  readonly mostrarPortada = computed(() =>
+    this.vista() === 'inicio' && !this.busqueda().trim() && !this.categoria() &&
+    !this.marca() && !this.soloStock() && this.orden() === 'recent'
+  );
+
+  readonly recientes = computed(() => {
+    const mostrados = new Set(this.destacados().map(p => p.id));
+    return this.productos().filter(p => p.active && !mostrados.has(p.id))
+      .sort((a,b) => b.id - a.id).slice(0, 4);
+  });
+
+  abrirVista(vista: 'inicio' | 'todos' | 'ofertas' | 'recientes'): void {
+    this.limpiarFiltros();
+    this.vista.set(vista);
+    if (vista !== 'inicio') {
+      requestAnimationFrame(() => document.getElementById('catalogo-productos')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.portada.reset();
+  }
+
 
 
   // ==========================================
@@ -130,7 +159,7 @@ export class CatalogoComponent implements OnInit {
   readonly destacados = computed(() =>
     this.productos()
       .filter(p => p.active && p.offer)
-      .slice(0, 8)
+      .sort((a,b) => b.id - a.id).slice(0, 4)
   );
 
 
@@ -191,7 +220,7 @@ export class CatalogoComponent implements OnInit {
         !stock || p.stock > 0;
 
 
-      return p.active &&
+      return p.active && (this.vista() !== 'ofertas' || p.offer) &&
         coincideBusqueda &&
         coincideCategoria &&
         coincideMarca &&
@@ -257,8 +286,7 @@ export class CatalogoComponent implements OnInit {
 
         lista.sort((a, b) => {
 
-          const prioridad =
-            Number(b.offer) - Number(a.offer);
+          const prioridad = this.vista() === 'recientes' ? 0 : Number(b.offer) - Number(a.offer);
 
           if (prioridad !== 0) {
 
@@ -460,6 +488,7 @@ export class CatalogoComponent implements OnInit {
   // ==========================================
 
   limpiarFiltros(): void {
+    this.vista.set('inicio');
 
     this.busqueda.set('');
     this.categoria.set('');

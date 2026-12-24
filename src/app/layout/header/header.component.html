@@ -1,4 +1,4 @@
-<header class="site-header">
+<header class="site-header" [class.catalog-header]="esPortada()">
 
   <!-- ======================================
        BARRA NEGRA SUPERIOR
@@ -8,11 +8,22 @@
 
     <div class="container header-content">
 
+      @if (esPortada()) {
+      <span class="exchange-top">Tipo de cambio:
+        @if (portada.rate() > 0) {
+          <strong>US$ 1 = S/ {{ portada.rate() | number:'1.2-4' }}</strong>
+        } @else {
+          <strong>—</strong>
+        }
+      </span>
+      <a class="top-contact" href="https://wa.me/51943771361" target="_blank" rel="noopener noreferrer">Atención comercial · +51 943 771 361</a>
+      } @else {
       <span class="header-tag">
 
         Tu socio estratégico en tecnología
 
       </span>
+      }
 
     </div>
 
@@ -54,6 +65,22 @@
 
       </a>
 
+      @if (esPortada()) {
+        <form class="catalog-search" (submit)="irAResultados($event)" role="search">
+          <input #search type="search" aria-label="Buscar en el catálogo"
+            placeholder="Buscar producto, marca, modelo, PN..."
+            [value]="portada.busqueda()" (input)="portada.buscar(search.value)" />
+          <label class="header-stock">
+            <input #inStock type="checkbox" [checked]="portada.soloStock()"
+              (change)="portada.filtrarStock(inStock.checked)" /> Con stock
+          </label>
+          <button type="submit" aria-label="Ir a resultados" title="Ir a resultados">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+            </svg>
+          </button>
+        </form>
+      }
 
       <!-- ==================================
            NAVEGACION CENTRAL

@@ -20,6 +20,8 @@ import {
 } from '@angular/core/rxjs-interop';
 
 import { filter } from 'rxjs';
+import { DecimalPipe } from '@angular/common';
+import { CatalogoPortadaService } from '../../core/services/catalogo-portada.service';
 
 import {
   AuthService
@@ -56,7 +58,8 @@ interface NavItem {
   standalone: true,
   imports: [
     RouterLink,
-    RouterLinkActive
+    RouterLinkActive,
+    DecimalPipe
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
@@ -65,6 +68,14 @@ export class HeaderComponent {
 
 
   readonly authService = inject(AuthService);
+  readonly portada = inject(CatalogoPortadaService);
+  readonly esPortada = computed(() => this.rutaActual().split(/[?#]/)[0] === '/catalogo');
+
+  irAResultados(event: Event): void {
+    event.preventDefault();
+    document.getElementById('catalogo-productos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
 
   private readonly router = inject(Router);
 

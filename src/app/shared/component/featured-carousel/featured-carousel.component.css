@@ -217,3 +217,7 @@ button:focus-visible {
   }
 
 }
+/* Los tres banners originales de Charatec tienen proporción 3:1. */
+.carousel { aspect-ratio:3/1; background:#fff; }
+.carousel-controls { background:#080c14b3; }
+.arrow { background:#080c1480; }
