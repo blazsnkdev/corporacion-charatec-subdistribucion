@@ -1,5 +1,4 @@
-<header class="site-header" [class.catalog-header]="esPortada()">
-
+<header class="site-header catalog-header">
   <!-- ======================================
        BARRA NEGRA SUPERIOR
   ======================================= -->
@@ -8,10 +7,10 @@
 
     <div class="container header-content">
 
-      @if (esPortada()) {
+@if (headerB2B()) {
       <span class="exchange-top">Tipo de cambio:
-        @if (portada.rate() > 0) {
-          <strong>US$ 1 = S/ {{ portada.rate() | number:'1.2-4' }}</strong>
+        @if (tipoCambio() > 0) {
+          <strong>US$ 1 = S/ {{ tipoCambio() | number:'1.2-4' }}</strong>
         } @else {
           <strong>—</strong>
         }
@@ -65,7 +64,7 @@
 
       </a>
 
-      @if (esPortada()) {
+@if (headerB2B()) {
         <form class="catalog-search" (submit)="irAResultados($event)" role="search">
           <input #search type="search" aria-label="Buscar en el catálogo"
             placeholder="Buscar producto, marca, modelo, PN..."

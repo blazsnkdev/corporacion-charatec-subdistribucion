@@ -1,5 +1,5 @@
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject,signal } from '@angular/core';
 
 import { SupabaseService } from './supabase.service';
 
@@ -7,7 +7,9 @@ import { SupabaseService } from './supabase.service';
   providedIn: 'root'
 })
 export class ConfiguracionService {
+private readonly rateActual = signal(0);
 
+readonly tipoCambio = this.rateActual.asReadonly();
   private readonly db =
     inject(SupabaseService).client;
 
@@ -22,8 +24,11 @@ export class ConfiguracionService {
     if (error) {
       throw error;
     }
+const rate = Number(data.rate);
 
-    return Number(data.rate);
+this.rateActual.set(rate);
+
+return rate;
   }
 
   async actualizarTipoCambio(
@@ -44,7 +49,7 @@ export class ConfiguracionService {
     if (error) {
       throw error;
     }
-
+this.rateActual.set(rate);
   }
 
 }

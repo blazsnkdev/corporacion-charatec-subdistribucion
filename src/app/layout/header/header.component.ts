@@ -1,8 +1,10 @@
+import { ConfiguracionService } from '../../core/services/configuracion.service';
 import {
   Component,
   inject,
   signal,
   computed,
+  effect,
   HostListener,
   ElementRef,
   DestroyRef
@@ -65,16 +67,40 @@ interface NavItem {
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+private readonly configuracionService = inject(ConfiguracionService);
 
-
+readonly tipoCambio = this.configuracionService.tipoCambio;
+readonly headerB2B = computed(() =>
+  this.authService.ready() &&
+  this.authService.autenticado() &&
+  !this.authService.bloqueado() &&
+  !this.authService.sinPerfil() &&
+  this.authService.allowed()
+);
   readonly authService = inject(AuthService);
   readonly portada = inject(CatalogoPortadaService);
   readonly esPortada = computed(() => this.rutaActual().split(/[?#]/)[0] === '/catalogo');
 
-  irAResultados(event: Event): void {
-    event.preventDefault();
-    document.getElementById('catalogo-productos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+async irAResultados(event: Event): Promise<void> {
+
+  event.preventDefault();
+
+  if (!this.headerB2B()) return;
+
+  if (!this.esPortada()) {
+    this.cerrarMenu();
+    await this.router.navigate(['/catalogo']);
+    return;
   }
+
+  document
+    .getElementById('catalogo-productos')
+    ?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+}
 
 
   private readonly router = inject(Router);
@@ -100,32 +126,27 @@ export class HeaderComponent {
 
   readonly rutaActual = signal(this.router.url);
 
-  constructor() {
+constructor() {
 
-    this.router.events
+  effect(() => {
+    if (this.headerB2B()) {
+      void this.configuracionService
+        .obtenerTipoCambio()
+        .catch(console.error);
+    }
+  });
 
-      .pipe(
+  this.router.events
+    .pipe(
+      filter(evento => evento instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef)
+    )
+    .subscribe(evento => {
+      this.rutaActual.set(evento.urlAfterRedirects);
+      this.cerrarMenu();
+    });
 
-        filter(
-          evento => evento instanceof NavigationEnd
-        ),
-
-        takeUntilDestroyed(this.destroyRef)
-
-      )
-
-      .subscribe(evento => {
-
-        this.rutaActual.set(
-          evento.urlAfterRedirects
-        );
-
-        this.cerrarMenu();
-
-      });
-
-  }
-
+}
 
 
   readonly rutaLogo = computed(() =>
