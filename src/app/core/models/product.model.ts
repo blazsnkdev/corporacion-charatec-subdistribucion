@@ -32,6 +32,16 @@ export interface Product {
 
   photo?: string;
 
+  // ETIQUETAS Y FECHAS
+
+  tags?: string[];
+
+  created_at?: string | null;
+
+  updated_at?: string | null;
+
+  catalog_updated_at?: string | null;
+
 }
 
 export function createEmptyProduct(): Product {
@@ -48,8 +58,7 @@ export function createEmptyProduct(): Product {
 
     brand: '',
 
-    category: 'Gaming',
-
+    category: 'LAPTOP',
     price: 0,
 
     currency: 'USD',
@@ -64,7 +73,9 @@ export function createEmptyProduct(): Product {
 
     offer: false,
 
-    reference_price: null
+    reference_price: null,
+
+    tags: []
 
   };
 

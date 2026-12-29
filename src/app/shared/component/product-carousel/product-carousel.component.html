@@ -1,0 +1,88 @@
+<section class="product-carousel">
+
+  <!-- FILTROS -->
+
+  <nav class="carousel-filters"
+       aria-label="Filtrar productos">
+
+    <button
+      type="button"
+      [class.selected]="!filtro() || !filtros().includes(filtro())"
+      (click)="seleccionarFiltro('', track)">
+
+      Todos
+
+    </button>
+
+    @for (tag of filtros(); track tag) {
+
+      <button
+        type="button"
+        [class.selected]="filtro() === tag"
+        [attr.aria-pressed]="filtro() === tag"
+        (click)="seleccionarFiltro(tag, track)">
+
+        {{ tag }}
+
+      </button>
+
+    }
+
+  </nav>
+
+
+  <!-- CARRUSEL -->
+
+  <div class="carousel-wrapper">
+
+    <button
+      type="button"
+      class="carousel-arrow prev"
+      aria-label="Productos anteriores"
+      (click)="mover(track, -1)">
+
+      &#10094;
+
+    </button>
+
+
+    <div
+      #track
+      class="products-track"
+      tabindex="0"
+      aria-label="Listado horizontal de productos"
+      [class.dragging]="dragging()"
+      (pointerdown)="iniciarArrastre($event, track)"
+      (pointermove)="arrastrar($event, track)"
+      (pointerup)="finalizarArrastre()"
+      (pointercancel)="finalizarArrastre()"
+      (pointerleave)="salirArrastre()"
+      (lostpointercapture)="finalizarArrastre()"
+      (dragstart)="$event.preventDefault()"
+      (click)="controlarClick($event)">
+
+      @for (p of filtrados(); track p.id) {
+
+        <app-product-card
+          [product]="p"
+          [rate]="rate()">
+        </app-product-card>
+
+      }
+
+    </div>
+
+
+    <button
+      type="button"
+      class="carousel-arrow next"
+      aria-label="Productos siguientes"
+      (click)="mover(track, 1)">
+
+      &#10095;
+
+    </button>
+
+  </div>
+
+</section>

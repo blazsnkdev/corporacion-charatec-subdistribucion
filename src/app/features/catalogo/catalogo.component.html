@@ -32,13 +32,42 @@
     </div>
 
     <section id="catalogo-productos" class="catalog-section" aria-label="Catálogo">
-      <nav class="category-navigation" aria-label="Categorías del catálogo">
-        <button type="button" [class.selected]="categoria() === '' && vista() === 'inicio'" (click)="abrirVista('inicio')">Inicio</button>
-        <button type="button" [class.selected]="categoria() === '' && vista() === 'todos'" (click)="abrirVista('todos')">Todos los productos</button>
-        @for (c of categorias(); track c) {
-          <button type="button" [class.selected]="categoria() === c" (click)="vista.set('todos'); seleccionarCategoria(c)">{{ c }}</button>
-        }
-      </nav>
+<nav class="category-navigation"
+     aria-label="Navegación del catálogo">
+
+  <button
+    type="button"
+    [class.selected]="vista() === 'inicio'"
+    (click)="abrirVista('inicio')">
+    Inicio
+  </button>
+
+  <button
+    type="button"
+    [class.selected]="vista() === 'todos'"
+    (click)="abrirVista('todos')">
+    Todos los productos
+  </button>
+
+  <button
+    type="button"
+    [class.selected]="vista() === 'ofertas'"
+    (click)="abrirVista('ofertas')">
+    Ofertas
+  </button>
+
+  @if (recientes().length) {
+
+    <button
+      type="button"
+      [class.selected]="vista() === 'recientes'"
+      (click)="abrirVista('recientes')">
+      Nuevos productos
+    </button>
+
+  }
+
+</nav>
       <div class="filter-panel">
         <select aria-label="Filtrar por marca" [ngModel]="marca()" (ngModelChange)="seleccionarMarca($event)">
           <option value="">Todas las marcas</option>
@@ -56,58 +85,131 @@
         <button class="clear-filters" type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
       </div>
 
-      @if (mostrarPortada() && productos().length) {
-        @if (destacados().length) {
-          <div class="section-heading">
-            <h2>Productos destacados</h2>
-            <button type="button" (click)="abrirVista('ofertas')">Ver ofertas <span>›</span></button>
-          </div>
-          <div class="product-grid">
-            @for (p of destacados(); track p.id) {
-              <app-product-card [product]="p" [rate]="rate()"></app-product-card>
-            }
-          </div>
-        }
-        @if (recientes().length) {
-          <div class="section-heading">
-            <h2>Últimas incorporaciones</h2>
-            <button type="button" (click)="abrirVista('recientes')">Ver más <span>›</span></button>
-          </div>
-          <div class="product-grid">
-            @for (p of recientes(); track p.id) {
-              <app-product-card [product]="p" [rate]="rate()"></app-product-card>
-            }
-          </div>
-        }
-        <div class="all-products-action">
-          <button class="btn-primary" type="button" (click)="abrirVista('todos')">Explorar catálogo completo →</button>
-        </div>
-      } @else {
-        <div class="section-heading results-heading">
-          <h2>{{ vista() === 'ofertas' ? 'Ofertas destacadas' : vista() === 'recientes' ? 'Últimas incorporaciones' : categoria() || 'Catálogo de productos' }}</h2>
-          <button type="button" (click)="abrirVista('inicio')">Volver al inicio</button>
-        </div>
-        <div class="product-grid">
-          @for (p of paginados(); track p.id) {
-            <app-product-card [product]="p" [rate]="rate()"></app-product-card>
-          } @empty {
-            <div class="empty-state">
-              <h2>No encontramos productos</h2>
-              <p>Cambia los filtros o utiliza otra palabra de búsqueda.</p>
-              <button class="btn-primary" type="button" (click)="abrirVista('todos')">Ver todos los productos</button>
-            </div>
-          }
-        </div>
-        @if (totalPaginas() > 1) {
-          <div class="pagination">
-            <button type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(pagina() - 1)">← Anterior</button>
-            <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
-            <button type="button" [disabled]="pagina() >= totalPaginas()" (click)="cambiarPagina(pagina() + 1)">Siguiente →</button>
-          </div>
-        }
-      }
+@if (mostrarPortada() && productos().length) {
+
+  <!-- PRODUCTOS DESTACADOS -->
+
+  @if (destacados().length) {
+
+    <div class="section-heading">
+
+      <h2>Productos destacados</h2>
+
+      <button
+        type="button"
+        (click)="abrirVista('ofertas')">
+
+        Ver ofertas <span>›</span>
+
+      </button>
+
+    </div>
+
+    <app-product-carousel
+      [productos]="destacados()"
+      [rate]="rate()">
+    </app-product-carousel>
+
+  }
+
+
+  <!-- NUEVOS PRODUCTOS -->
+
+  @if (recientes().length) {
+
+    <div class="section-heading">
+
+      <h2>Nuevos productos</h2>
+
+      <button
+        type="button"
+        (click)="abrirVista('recientes')">
+
+        Ver más <span>›</span>
+
+      </button>
+
+    </div>
+
+    <app-product-carousel
+      [productos]="recientes()"
+      [rate]="rate()">
+    </app-product-carousel>
+
+  }
+
+
+  <!-- CATÁLOGO COMPLETO -->
+
+  <div class="all-products-action">
+
+    <button
+      class="btn-primary"
+      type="button"
+      (click)="abrirVista('todos')">
+
+      Explorar catálogo completo →
+
+    </button>
+
+  </div>
+} @else {
+
+  <div class="section-heading results-heading">
+
+    <h2>
+      {{
+        vista() === 'ofertas'
+          ? 'Ofertas destacadas'
+          : vista() === 'recientes'
+            ? 'Nuevos productos'
+            : categoria() || 'Catálogo de productos'
+      }}
+    </h2>
+
+    <button
+      type="button"
+      (click)="abrirVista('inicio')">
+
+      Volver al inicio
+
+    </button>
+
+  </div>
+
+  @if (filtrados().length) {
+
+    @for (contexto of [vista()]; track contexto) {
+
+      <app-product-carousel
+        [productos]="filtrados()"
+        [rate]="rate()">
+      </app-product-carousel>
+
+    }
+
+  } @else {
+
+    <div class="empty-state">
+
+      <h2>No encontramos productos</h2>
+
+      <p>Cambia los filtros o utiliza otra palabra de búsqueda.</p>
+
+      <button
+        class="btn-primary"
+        type="button"
+        (click)="abrirVista('todos')">
+
+        Ver todos los productos
+
+      </button>
+
+    </div>
+
+  }
+
+}
     </section>
-
-
   }
 </section>

@@ -6,7 +6,14 @@ import {
   signal,
   computed
 } from '@angular/core';
+import {
+  ProductCarouselComponent
+} from '../../shared/component/product-carousel/product-carousel.component';
 
+import {
+  esProductoNuevo,
+  fechaCatalogo
+} from '../../shared/utils/product-tags.utils';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CatalogoPortadaService } from '../../core/services/catalogo-portada.service';
@@ -46,12 +53,13 @@ import {
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ProductCardComponent,
-    FeaturedCarouselComponent
-  ],
+imports: [
+  CommonModule,
+  FormsModule,
+  ProductCardComponent,
+  FeaturedCarouselComponent,
+  ProductCarouselComponent
+],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css'
 })
@@ -93,11 +101,20 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     !this.marca() && !this.soloStock() && this.orden() === 'recent'
   );
 
-  readonly recientes = computed(() => {
-    const mostrados = new Set(this.destacados().map(p => p.id));
-    return this.productos().filter(p => p.active && !mostrados.has(p.id))
-      .sort((a,b) => b.id - a.id).slice(0, 4);
-  });
+readonly recientes = computed(() =>
+
+  this.productos()
+
+    .filter(p =>
+      p.active &&
+      esProductoNuevo(p)
+    )
+
+    .sort((a, b) =>
+      fechaCatalogo(b) - fechaCatalogo(a)
+    )
+
+);
 
   abrirVista(vista: 'inicio' | 'todos' | 'ofertas' | 'recientes'): void {
     this.limpiarFiltros();
@@ -155,13 +172,15 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   // ==========================================
   // PRODUCTOS DESTACADOS
   // ==========================================
+readonly destacados = computed(() =>
 
-  readonly destacados = computed(() =>
-    this.productos()
-      .filter(p => p.active && p.offer)
-      .sort((a,b) => b.id - a.id).slice(0, 4)
-  );
+  this.productos()
 
+    .filter(p => p.active && p.offer)
+
+    .sort((a, b) => b.id - a.id)
+
+);
 
   // ==========================================
   // BUSCADOR INTELIGENTE Y FILTROS
@@ -220,11 +239,13 @@ export class CatalogoComponent implements OnInit, OnDestroy {
         !stock || p.stock > 0;
 
 
-      return p.active && (this.vista() !== 'ofertas' || p.offer) &&
-        coincideBusqueda &&
-        coincideCategoria &&
-        coincideMarca &&
-        coincideStock;
+return p.active &&
+  (this.vista() !== 'ofertas' || p.offer) &&
+  (this.vista() !== 'recientes' || esProductoNuevo(p)) &&
+  coincideBusqueda &&
+  coincideCategoria &&
+  coincideMarca &&
+  coincideStock;
 
     });
 
@@ -287,7 +308,9 @@ export class CatalogoComponent implements OnInit, OnDestroy {
         lista.sort((a, b) => {
 
           const prioridad = this.vista() === 'recientes' ? 0 : Number(b.offer) - Number(a.offer);
-
+if (this.vista() === 'recientes') {
+  return fechaCatalogo(b) - fechaCatalogo(a);
+}
           if (prioridad !== 0) {
 
             return prioridad;

@@ -356,3 +356,29 @@
     font-size: 21px;
   }
 }
+
+.product-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.product-tag {
+  background: #edf2ff;
+  color: #003bff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.new-tag {
+  background: #e6f8ed;
+  color: #15803d;
+}
+
+.gamer-tag {
+  background: #f1e8ff;
+  color: #7c3aed;
+}

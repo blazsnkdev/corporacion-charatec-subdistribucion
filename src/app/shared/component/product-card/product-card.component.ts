@@ -4,7 +4,10 @@ import {
   computed,
   inject
 } from '@angular/core';
-
+import {
+  esProductoNuevo,
+  etiquetasProducto
+} from '../../utils/product-tags.utils';
 import { CommonModule } from '@angular/common';
 
 import {
@@ -41,7 +44,13 @@ export class ProductCardComponent {
   readonly product = input.required<Product>();
 
   readonly rate = input.required<number>();
+readonly esNuevo = computed(() =>
+  esProductoNuevo(this.product())
+);
 
+readonly etiquetas = computed(() =>
+  etiquetasProducto(this.product())
+);
 
   // ==========================================
   // PRECIOS
@@ -62,7 +71,48 @@ export class ProductCardComponent {
       this.rate()
     )
   );
+  readonly nombreVisible = computed(() => {
 
+  const producto = this.product();
+
+  let nombre = producto.name.trim();
+
+  const prefijos = [
+    this.tipoProducto(),
+    'NOTEBOOK',
+    producto.brand
+  ];
+
+  for (const prefijo of prefijos) {
+
+    const inicio = prefijo.trim() + ' ';
+
+    if (
+      nombre.toUpperCase()
+        .startsWith(inicio.toUpperCase())
+    ) {
+
+      nombre = nombre.substring(inicio.length).trim();
+
+    }
+
+  }
+
+  return nombre;
+
+});
+readonly tipoProducto = computed(() => {
+
+  const categoria = this.product()
+    .category.trim().toUpperCase();
+
+  if (this.etiquetas().includes('LAPTOP')) {
+    return 'LAPTOP';
+  }
+
+  return categoria;
+
+});
   readonly precioAnterior = computed(() =>
     convertirPrecio(
       this.product(),

@@ -544,6 +544,66 @@ async importarExcel(
     }
 
   }
+// ==========================================
+// GUARDAR PRODUCTO CON PRECIO FINAL MANUAL
+// ==========================================
+
+async guardarPrecioFinal(
+  product: Product,
+  file: File | null = null
+): Promise<number> {
+
+  const payload = {
+    name: product.name,
+    part_number: product.part_number,
+    model: product.model,
+    brand: product.brand,
+    category: product.category,
+    price: product.price,
+    currency: product.currency,
+    stock: product.stock,
+    image: product.image,
+    specs: product.specs,
+    active: product.active,
+    offer: product.offer,
+    reference_price: product.reference_price,
+    tags: product.tags ?? []
+  };
+
+  let uploaded = '';
+
+  if (file) {
+
+    uploaded = await this.subirImagen(file);
+
+    payload.image = uploaded;
+
+  }
+
+  const { data, error } = await this.db.rpc(
+    'guardar_producto_precio_final',
+    {
+      p_id: product.id || 0,
+      p_producto: payload
+    }
+  );
+
+  if (error) {
+
+    if (uploaded) {
+      await this.db.storage
+        .from(this.bucket)
+        .remove([uploaded]);
+    }
+
+    throw error;
+
+  }
+
+  return Number(data);
+
+}
+
 
 }
 

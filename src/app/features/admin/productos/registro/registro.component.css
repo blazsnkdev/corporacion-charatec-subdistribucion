@@ -579,3 +579,25 @@ button:disabled {
   .product-fields > .form-group, .product-fields > .article-field, .product-fields > .form-group:nth-child(2) { grid-column: auto; }
 }
 @media (max-width: 600px) { .product-fields { grid-template-columns: 1fr; } }
+
+.preview-reference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 15px 0 8px;
+}
+
+.preview-reference small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.preview-reference del {
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tags-field {
+  grid-column: 1 / -1;
+}

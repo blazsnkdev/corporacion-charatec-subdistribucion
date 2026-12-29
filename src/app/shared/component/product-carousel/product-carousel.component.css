@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+/* FILTROS */
+
+.carousel-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 18px;
+  scrollbar-width: none;
+}
+
+.carousel-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-filters button {
+  flex-shrink: 0;
+  background: #fff;
+  border: 1px solid #dce2ed;
+  padding: 9px 18px;
+  font-size: 11px;
+  font-weight: 650;
+  color: #334155;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.carousel-filters button:hover {
+  border-color: #003bff;
+  color: #003bff;
+}
+
+.carousel-filters button.selected {
+  background: #003bff;
+  border-color: #003bff;
+  color: #fff;
+}
+
+/* CARRUSEL */
+
+.carousel-wrapper {
+  position: relative;
+}
+
+.products-track {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 5px 0 12px;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  cursor: grab;
+  user-select: none;
+}
+
+.products-track::-webkit-scrollbar {
+  display: none;
+}
+
+.products-track.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+/* CUATRO PRODUCTOS VISIBLES */
+
+.products-track > app-product-card {
+  flex: 0 0 calc((100% - 54px) / 4);
+  min-width: 0;
+  height: auto;
+  scroll-snap-align: start;
+}
+
+/* FLECHAS */
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: white;
+  color: #003bff;
+  box-shadow: 0 3px 12px #080c1415;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.carousel-arrow:hover {
+  background: #003bff;
+  color: white;
+}
+
+.carousel-arrow.prev {
+  left: -17px;
+}
+
+.carousel-arrow.next {
+  right: -17px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1150px) {
+
+  .products-track > app-product-card {
+    flex-basis: calc((100% - 36px) / 3);
+  }
+
+}
+
+@media (max-width: 850px) {
+
+  .products-track > app-product-card {
+    flex-basis: calc((100% - 18px) / 2);
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  .products-track {
+    gap: 12px;
+  }
+
+  .products-track > app-product-card {
+    flex-basis: 85%;
+  }
+
+  .carousel-arrow {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .carousel-arrow.prev {
+    left: -8px;
+  }
+
+  .carousel-arrow.next {
+    right: -8px;
+  }
+
+}
