@@ -55,7 +55,13 @@ readonly etiquetas = computed(() =>
   // ==========================================
   // PRECIOS
   // ==========================================
+readonly etiquetasVisibles = computed(() =>
 
+  this.etiquetas().filter(
+    tag => tag !== this.tipoProducto()
+  )
+
+);
   readonly precioUSD = computed(() =>
     convertirPrecio(
       this.product(),

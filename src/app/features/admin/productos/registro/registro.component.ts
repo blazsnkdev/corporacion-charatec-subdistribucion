@@ -88,19 +88,110 @@ export class RegistroComponent implements OnInit {
   // ==========================================
   // ETIQUETAS
   // ==========================================
+readonly marcasDisponibles = [
+  'HP',
+  'LENOVO',
+  'ASUS',
+  'DELL',
+  'MSI',
+  'INTEL',
+  'AMD',
+  'LOGITECH',
+  'SAMSUNG',
+  'REDMI',
+  'KINGSTON'
+];
 
-  readonly etiquetasDisponibles = [
-    'LAPTOP',
+readonly categoriasDisponibles = [
+  'LAPTOP',
+  'ALL IN ONE',
+  'COMPONENTE',
+  'MONITOR',
+  'POS'
+];
+
+readonly etiquetasPorCategoria: Record<string, string[]> = {
+
+  'LAPTOP': [
+    'GAMER',
+    'ESTUDIO',
+    'HOGAR',
+    'OFICINA',
+    'EMPRESARIAL',
+    'DISEÑO Y EDICIÓN',
+    'ALTO RENDIMIENTO',
+    'ULTRAPORTÁTIL',
+    'TACTIL',
+    'CONVERTIBLE 2 EN 1',
+    'AI PC',
+    'WORKSTATION'
+  ],
+
+  'ALL IN ONE': [
+    'HOGAR',
+    'ESTUDIO',
+    'OFICINA',
+    'EMPRESARIAL',
+    'DISEÑO Y EDICIÓN',
+    'TACTIL',
+    'ALTO RENDIMIENTO'
+  ],
+
+  'COMPONENTE': [
+    'PROCESADOR',
+    'MEMORIA RAM',
+    'TARJETA GRÁFICA',
+    'PLACA MADRE',
+    'ALMACENAMIENTO',
+    'FUENTE DE PODER',
+    'REFRIGERACIÓN',
+    'CASE',
+    'GAMER'
+  ],
+
+  'MONITOR': [
     'GAMER',
     'OFICINA',
-    'MONITOR',
-    'TABLET',
-    'IMPRESORA',
-    'COMPONENTE',
-    'ACCESORIO',
-    'ALMACENAMIENTO'
-  ];
+    'HOGAR',
+    'DISEÑO Y EDICIÓN',
+    'CURVO',
+    'ULTRAWIDE',
+    'PORTÁTIL',
+    'TACTIL',
+    'ALTA FRECUENCIA'
+  ],
 
+  'POS': [
+    'PUNTO DE VENTA',
+    'COMERCIO',
+    'RESTAURANTE',
+    'FACTURACIÓN',
+    'TACTIL',
+    'LECTOR DE CÓDIGO',
+    'IMPRESIÓN TÉRMICA'
+  ]
+
+};
+
+get etiquetasDisponibles(): string[] {
+
+  const categoria = this.form.category
+    .trim()
+    .toUpperCase();
+
+  return this.etiquetasPorCategoria[categoria] ?? [];
+
+}
+cambiarCategoria(categoria: string): void {
+
+  this.form.category = categoria;
+
+  this.form.tags = (this.form.tags ?? [])
+    .filter(tag =>
+      this.etiquetasDisponibles.includes(tag)
+    );
+
+}
   tieneEtiqueta(etiqueta: string): boolean {
 
     return (this.form.tags ?? []).includes(etiqueta);
@@ -205,7 +296,123 @@ export class RegistroComponent implements OnInit {
     );
 
   }
+// ==========================================
+// FORMULARIO MULTIPASO
+// ==========================================
 
+readonly paso = signal<1 | 2 | 3>(1);
+
+
+pasoValido(paso: number): boolean {
+
+  switch (paso) {
+
+    case 1:
+
+      return !!(
+        this.form.name.trim() &&
+        this.form.part_number?.trim() &&
+        this.form.part_number.trim().length <= 150 &&
+        this.form.brand.trim() &&
+        this.form.category.trim()
+      );
+
+    case 2:
+
+      return (
+        ['USD', 'PEN'].includes(this.form.currency) &&
+        Number.isFinite(this.form.price) &&
+        this.form.price >= 0 &&
+        Number.isInteger(this.form.stock) &&
+        this.form.stock >= 0 &&
+        (
+          this.form.reference_price === null ||
+          (
+            Number.isFinite(this.form.reference_price) &&
+            this.form.reference_price > this.form.price
+          )
+        )
+      );
+
+    default:
+
+      return true;
+
+  }
+
+}
+
+
+siguientePaso(): void {
+
+  if (!this.pasoValido(this.paso())) {
+    return;
+  }
+
+  if (this.paso() === 1) {
+
+    this.paso.set(2);
+
+  } else if (this.paso() === 2) {
+
+    this.paso.set(3);
+
+  }
+
+  this.scrollFormulario();
+
+}
+
+
+anteriorPaso(): void {
+
+  if (this.paso() === 3) {
+
+    this.paso.set(2);
+
+  } else if (this.paso() === 2) {
+
+    this.paso.set(1);
+
+  }
+
+  this.scrollFormulario();
+
+}
+
+
+private scrollFormulario(): void {
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+}
+
+
+async procesarPaso(): Promise<void> {
+
+  if (this.paso() < 3) {
+
+    this.siguientePaso();
+
+    return;
+
+  }
+
+  if (
+    !this.pasoValido(1) ||
+    !this.pasoValido(2)
+  ) {
+
+    return;
+
+  }
+
+  await this.guardar();
+
+}
 
   cambiarMonedaManual(moneda: Currency): void {
 

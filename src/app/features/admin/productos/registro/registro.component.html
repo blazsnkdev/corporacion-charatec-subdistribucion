@@ -5,6 +5,7 @@
   <div class="page-heading">
 
     <div>
+
       <span class="eyebrow">
         ADMINISTRACIÓN / INVENTARIO
       </span>
@@ -13,10 +14,13 @@
         {{ form.id ? 'Editar producto' : 'Registrar producto' }}
       </h1>
 
-      <p>Gestiona la información comercial y técnica.</p>
     </div>
 
-    <button type="button" class="btn-secondary" [disabled]="busy()" (click)="volver()">
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="busy()"
+      (click)="volver()">
 
       ← Volver al inventario
 
@@ -25,495 +29,611 @@
   </div>
 
 
-  <!-- MENSAJES -->
-
   @if (mensaje()) {
 
-  <div class="notice" [class.error]="error()" role="status">
+    <div class="notice" [class.error]="error()" role="status">
 
-    {{ mensaje() }}
+      {{ mensaje() }}
 
-  </div>
+    </div>
 
   }
 
 
   @if (cargando()) {
 
-  <div class="empty-state">
-    Cargando formulario...
-  </div>
+    <div class="empty-state">
+      Cargando formulario...
+    </div>
 
   } @else {
 
-  <section class="panel">
+    <div class="wizard-shell">
 
-    <form #productoForm="ngForm" (ngSubmit)="guardar()">
+      <!-- ==========================================
+           INDICADOR DE PASOS
+      =========================================== -->
 
-      <fieldset [disabled]="busy() || cargando()">
+      <div class="wizard-progress">
 
-        <!-- ==========================================
-               01 / INFORMACIÓN DEL PRODUCTO
+        @for (
+          titulo of [
+            'Información del producto',
+            'Información comercial',
+            'Publicación'
+          ];
+          track $index;
+          let i = $index
+        ) {
+
+          <div
+            class="wizard-step"
+            [class.active]="paso() === i + 1"
+            [class.completed]="paso() > i + 1"
+            [attr.aria-current]="paso() === i + 1 ? 'step' : null">
+
+            <span class="step-number">
+
+              @if (paso() > i + 1) {
+                ✓
+              } @else {
+                {{ i + 1 }}
+              }
+
+            </span>
+
+            <span class="step-name">
+
+              {{ titulo }}
+
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+
+      <form
+        #productoForm="ngForm"
+        (ngSubmit)="procesarPaso()">
+
+        <fieldset class="wizard-fieldset" [disabled]="busy()">
+
+
+          <!-- ==========================================
+               PASO 1 / PRODUCTO
           =========================================== -->
 
-        <section class="registro-section">
+          <div class="wizard-body" [hidden]="paso() !== 1">
 
-          <h2>01 / Información del producto</h2>
+            <section class="wizard-card">
 
-          <div class="product-fields">
+              <h2>Información del producto</h2>
 
-            <!-- NOMBRE -->
+              <div class="wizard-fields">
 
-            <div class="form-group article-field">
+                <div class="form-group full-field">
 
-              <label for="name">
-                Nombre del artículo
-              </label>
+                  <label>Nombre del artículo</label>
 
-              <input id="name" name="name" [(ngModel)]="form.name" placeholder="Ej. VICTUS 15-FB3022LA" required />
+                  <input
+                    name="name"
+                    [(ngModel)]="form.name"
+                    placeholder="Ej. VICTUS 15-FB3022LA"
+                    required />
 
-            </div>
-
-
-            <!-- PART NUMBER -->
-
-            <div class="form-group">
-
-              <label for="partNumber">
-                Part Number
-              </label>
-
-              <input id="partNumber" name="partNumber" [(ngModel)]="form.part_number" maxlength="150"
-                placeholder="Número de parte" required />
-
-            </div>
+                </div>
 
 
-            <!-- MARCA -->
+                <div class="form-group">
 
-            <div class="form-group">
+                  <label>Part Number</label>
 
-              <label for="brand">
-                Marca
-              </label>
+                  <input
+                    name="partNumber"
+                    [(ngModel)]="form.part_number"
+                    maxlength="150"
+                    placeholder="Número de parte"
+                    required />
 
-              <input id="brand" name="brand" [(ngModel)]="form.brand" placeholder="Ej. ASUS" required />
+                </div>
+<div class="form-group">
 
-            </div>
+  <label>Marca</label>
+
+  <select
+    name="brand"
+    [(ngModel)]="form.brand"
+    required>
+
+    <option value="" disabled>
+      Seleccionar marca
+    </option>
+
+    @if (form.brand && !marcasDisponibles.includes(form.brand)) {
+      <option [value]="form.brand">
+        {{ form.brand }}
+      </option>
+    }
+
+    @for (marca of marcasDisponibles; track marca) {
+
+      <option [value]="marca">
+        {{ marca }}
+      </option>
+
+    }
+
+  </select>
+
+</div>
+
+<div class="form-group full-field">
+
+  <label>Categoría principal</label>
+
+  <select
+    name="category"
+    [ngModel]="form.category"
+(ngModelChange)="cambiarCategoria($event)"
+    required>
+
+    <option value="" disabled>
+      Seleccionar categoría
+    </option>
+
+    @if (form.category && !categoriasDisponibles.includes(form.category)) {
+      <option [value]="form.category">
+        {{ form.category }}
+      </option>
+    }
+
+    @for (categoria of categoriasDisponibles; track categoria) {
+
+      <option [value]="categoria">
+        {{ categoria }}
+      </option>
+
+    }
+
+  </select>
+
+</div>
+              </div>
+
+            </section>
 
 
-            <!-- CATEGORÍA PRINCIPAL -->
+            <!-- ETIQUETAS -->
 
-            <div class="form-group">
+            <section class="wizard-card">
 
-              <label for="category">
-                Categoría principal
-              </label>
-
-              <input id="category" name="category" list="categorias" [(ngModel)]="form.category"
-                placeholder="Seleccionar categoría" required />
-
-              <datalist id="categorias">
-
-                <option value="LAPTOP"></option>
-                <option value="MONITOR"></option>
-                <option value="TABLET"></option>
-                <option value="IMPRESORA"></option>
-                <option value="COMPUTADORA"></option>
-                <option value="COMPONENTE"></option>
-                <option value="ACCESORIO"></option>
-                <option value="ALMACENAMIENTO"></option>
-
-              </datalist>
-
-            </div>
-
-
-            <!-- ETIQUETAS MÚLTIPLES -->
-
-            <div class="form-group tags-field">
-
-              <label>Etiquetas adicionales</label>
+              <h2>Etiquetas adicionales</h2>
 
               <div class="product-tags">
 
                 @for (tag of etiquetasDisponibles; track tag) {
 
-                <button type="button" class="tag-option" [class.selected]="tieneEtiqueta(tag)"
-                  [attr.aria-pressed]="tieneEtiqueta(tag)" (click)="seleccionarEtiqueta(tag)">
+                  <button
+                    type="button"
+                    class="tag-option"
+                    [class.selected]="tieneEtiqueta(tag)"
+                    [attr.aria-pressed]="tieneEtiqueta(tag)"
+                    (click)="seleccionarEtiqueta(tag)">
 
-                  @if (tieneEtiqueta(tag)) {
-                  <span>✓</span>
-                  }
+                    @if (tieneEtiqueta(tag)) {
+                      ✓
+                    }
 
-                  {{ tag }}
+                    {{ tag }}
 
-                </button>
+                  </button>
 
                 }
 
               </div>
 
-              <small class="help">
-                Puedes seleccionar varias etiquetas para
-                clasificar el producto en el catálogo.
-              </small>
-
-            </div>
+            </section>
 
           </div>
 
-        </section>
 
-
-        <!-- ==========================================
-               02 / INFORMACIÓN COMERCIAL
+          <!-- ==========================================
+               PASO 2 / INFORMACIÓN COMERCIAL
           =========================================== -->
 
-        <section class="registro-section">
+          <div class="wizard-body" [hidden]="paso() !== 2">
 
-          <h2>02 / Información comercial</h2>
+            <div class="wizard-commercial">
 
-          <div class="commercial-grid">
+              <section class="wizard-card">
 
-            <div class="commercial-inputs">
+                <h2>Información comercial</h2>
 
-              <!-- MONEDA -->
+                <div class="wizard-fields">
 
-              <div class="form-group">
+                  <div class="form-group full-field">
 
-                <label for="currencyManual">
-                  Moneda
-                </label>
+                    <label>Moneda</label>
 
-                <select id="currencyManual" name="currencyManual" [ngModel]="form.currency"
-                  (ngModelChange)="cambiarMonedaManual($event)" required>
+                    <select
+                      name="currency"
+                      [ngModel]="form.currency"
+                      (ngModelChange)="cambiarMonedaManual($event)"
+                      required>
 
-                  <option value="USD">
-                    USD - Dólares
-                  </option>
+                      <option value="USD">
+                        USD - Dólares
+                      </option>
 
-                  <option value="PEN">
-                    PEN - Soles
-                  </option>
+                      <option value="PEN">
+                        PEN - Soles
+                      </option>
 
-                </select>
+                    </select>
 
-              </div>
+                  </div>
 
 
-              <!-- PRECIOS -->
+                  <div class="form-group">
 
-              <div class="form-row">
+                    <label>Precio final con IGV</label>
 
-                <div class="form-group">
+                    <input
+                      name="priceManual"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [ngModel]="precioManualVisible()"
+                      (ngModelChange)="cambiarPrecioManual($event)"
+                      required />
 
-                  <label for="priceManual">
-                    Precio final con IGV
-                  </label>
+                  </div>
 
-                  <input id="priceManual" name="priceManual" type="number" min="0" step="0.01" placeholder="0.00"
-                    [ngModel]="precioManualVisible()" (ngModelChange)="cambiarPrecioManual($event)" required />
+
+                  <div class="form-group">
+
+                    <label>Precio anterior con IGV</label>
+
+                    <input
+                      name="reference"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Opcional"
+                      [ngModel]="precioReferencialVisible()"
+                      (ngModelChange)="cambiarPrecioReferencial($event)" />
+
+                    <small class="help">
+                      Precio que se mostrará tachado.
+                    </small>
+
+                  </div>
+
+
+                  <div class="form-group full-field">
+
+                    <label>Stock disponible</label>
+
+                    <input
+                      name="stock"
+                      type="number"
+                      min="0"
+                      step="1"
+                      [(ngModel)]="form.stock"
+                      required />
+
+                  </div>
 
                 </div>
 
 
-                <div class="form-group">
-
-                  <label for="reference">
-                    Precio anterior con IGV
-                  </label>
-
-                  <input id="reference" name="reference" type="number" min="0" step="0.01" placeholder="Opcional"
-                    [ngModel]="precioReferencialVisible()" (ngModelChange)="cambiarPrecioReferencial($event)" />
-
-                  <small class="help">
-                    Se mostrará tachado en el catálogo.
-                  </small>
-
-                </div>
-
-              </div>
-
-
-              <!-- VALIDACIÓN PRECIO ANTERIOR -->
-
-              @if (
-              form.reference_price !== null &&
-              form.reference_price <= form.price ) { <div class="notice error">
-
-                El precio anterior debe ser superior
-                al precio final.
-
-            </div>
-
-            }
-
-
-            <!-- STOCK -->
-
-            <div class="form-group">
-
-              <label for="stock">
-                Stock disponible
-              </label>
-
-              <input id="stock" name="stock" type="number" min="0" step="1" [(ngModel)]="form.stock" required />
-
-            </div>
-
-          </div>
-
-
-          <!-- VISTA PREVIA DEL PRECIO -->
-
-          <div class="commercial-results">
-
-            <div class="conversion-card">
-
-              <span class="conversion-label">
-                PRECIO FINAL DE VENTA
-              </span>
-
-
-              <!-- PRECIO ANTERIOR -->
-
-              @if (
-              form.reference_price !== null &&
-              form.reference_price > form.price
-              ) {
-
-              <div class="preview-reference">
-
-                <small>Antes</small>
-
-                <del>
-
-                  US$ {{
-                  referenciaConIGV('USD')
-                  | number:'1.2-2'
-                  }}
-
-                </del>
-
-              </div>
-
-              }
-
-
-              <!-- PRECIO FINAL -->
-
-              <div class="conversion-values">
-
-                <div>
-
-                  <small>Dólares con IGV</small>
-
-                  <strong>
-
-                    US$ {{
-                    precioManualUSD()
-                    | number:'1.2-2'
-                    }}
-
-                  </strong>
-
-                </div>
-
-
-                <div>
-
-                  <small>Soles con IGV</small>
-
-                  <strong>
-
-                    S/ {{
-                    money(form, 'PEN')
-                    | number:'1.2-2'
-                    }}
-
-                  </strong>
-
-                </div>
-
-              </div>
-
-
-              <!-- TIPO DE CAMBIO -->
-
-              <small>
-
-                Tipo de cambio:
-
-                S/ {{
-                tipoCambio()
-                | number:'1.2-4'
-                }}
-
-              </small>
-
-            </div>
-
-          </div>
-
-          </div>
-
-        </section>
-
-
-        <!-- ==========================================
-               03 / CARACTERÍSTICAS Y FOTOGRAFÍA
-          =========================================== -->
-
-        <section class="registro-section">
-
-          <h2>03 / Características y fotografía</h2>
-
-          <div class="media-grid">
-
-            <!-- ESPECIFICACIONES -->
-
-            <div class="form-group">
-
-              <label for="specs">
-                Especificaciones técnicas
-              </label>
-
-              <textarea id="specs" name="specs" rows="6" [(ngModel)]="form.specs"
-                placeholder="Procesador&#10;Memoria RAM&#10;Almacenamiento SSD&#10;Tarjeta gráfica&#10;Pantalla&#10;Sistema operativo">
-                </textarea>
-
-              <small class="help">
-                Escribe cada característica en una línea.
-              </small>
-
-            </div>
-
-
-            <!-- FOTOGRAFÍA -->
-
-            <div class="image-upload">
-
-              @if (imagenPreview) {
-
-              <img [src]="imagenPreview" alt="Vista previa del producto" />
-
-              } @else {
-
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-
-                <rect x="3" y="3" width="18" height="18" rx="3" />
-
-                <circle cx="8.5" cy="8.5" r="1.5" />
-
-                <path d="m21 15-5-5L5 21" />
-
-              </svg>
-
-              <strong>
-                Fotografía del producto
-              </strong>
-
-              }
-
-
-              <label class="upload-label">
-
-                Seleccionar imagen
-
-                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarImagen($event)" />
-
-              </label>
-
-              <small>
-                JPG, PNG o WebP · Máximo 2 MB
-              </small>
-
-              @if (archivo) {
-
-              <small>{{ archivo.name }}</small>
-
-              }
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        <!-- ==========================================
-               04 / PUBLICACIÓN
-          =========================================== -->
-
-        <section class="registro-section">
-
-          <h2>04 / Publicación</h2>
-
-          <div class="checkbox-group">
-
-            <label>
-
-              <input name="active" type="checkbox" [(ngModel)]="form.active" />
-
-              Publicar en el catálogo
-
-            </label>
-
-
-            <label>
-
-              <input name="offer" type="checkbox" [(ngModel)]="form.offer" />
-
-              Marcar como destacado
-
-            </label>
-
-          </div>
-
-        </section>
-
-
-        <!-- ==========================================
-               BOTONES
-          =========================================== -->
-
-        <div class="form-actions">
-
-          <button type="submit" class="btn-primary" [disabled]="
-                busy() ||
-                cargando() ||
-                productoForm.invalid ||
-                (
+                @if (
                   form.reference_price !== null &&
                   form.reference_price <= form.price
-                )
+                ) {
+
+                  <div class="notice error">
+
+                    El precio anterior debe superar
+                    al precio final.
+
+                  </div>
+
+                }
+
+              </section>
+
+
+              <!-- VISTA PREVIA -->
+
+              <section class="price-preview">
+
+                <span class="preview-label">
+                  PRECIO FINAL DE VENTA
+                </span>
+
+                @if (
+                  form.reference_price !== null &&
+                  form.reference_price > form.price
+                ) {
+
+                  <div class="previous-price">
+
+                    Antes
+
+                    <del>
+                      US$ {{
+                        referenciaConIGV('USD')
+                        | number:'1.2-2'
+                      }}
+                    </del>
+
+                  </div>
+
+                }
+
+                <div class="preview-value">
+
+                  US$ {{
+                    precioManualUSD() | number:'1.2-2'
+                  }}
+
+                </div>
+
+                <div class="preview-pen">
+
+                  S/ {{
+                    money(form, 'PEN') | number:'1.2-2'
+                  }}
+
+                </div>
+
+                <small>Incluido IGV</small>
+
+                <div class="preview-rate">
+
+                  Tipo de cambio:
+
+                  S/ {{
+                    tipoCambio() | number:'1.2-4'
+                  }}
+
+                </div>
+
+              </section>
+
+            </div>
+
+          </div>
+
+
+          <!-- ==========================================
+               PASO 3 / PUBLICACIÓN
+          =========================================== -->
+
+<div class="wizard-body" [hidden]="paso() !== 3">
+
+  <div class="wizard-detail-grid">
+
+    <!-- ESPECIFICACIONES - IZQUIERDA -->
+
+    <section class="wizard-card">
+
+      <h2>Especificaciones técnicas</h2>
+
+      <div class="form-group">
+
+        <textarea
+          name="specs"
+          rows="7"
+          [(ngModel)]="form.specs"
+          placeholder="Procesador&#10;Memoria RAM&#10;Almacenamiento SSD&#10;Tarjeta gráfica&#10;Pantalla&#10;Sistema operativo">
+        </textarea>
+
+        <small class="help">
+          Escribe cada característica en una línea.
+        </small>
+
+      </div>
+
+    </section>
+
+
+    <!-- FOTOGRAFÍA - DERECHA -->
+
+    <section class="wizard-card">
+
+      <h2>Fotografía del producto</h2>
+
+      <div class="wizard-upload">
+
+        @if (imagenPreview) {
+
+          <img
+            [src]="imagenPreview"
+            alt="Vista previa del producto" />
+
+        } @else {
+
+          <svg
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5">
+
+            <rect
+              x="3" y="3"
+              width="18" height="18"
+              rx="3"/>
+
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+
+            <path d="m21 15-5-5L5 21"/>
+
+          </svg>
+
+          <strong>Sin fotografía</strong>
+
+        }
+
+        <label class="wizard-upload-button">
+
+          Seleccionar fotografía
+
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="seleccionarImagen($event)" />
+
+        </label>
+
+        <small>
+          JPG, PNG o WebP · Máximo 2 MB
+        </small>
+
+        @if (archivo) {
+
+          <small>{{ archivo.name }}</small>
+
+        }
+
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <!-- CONFIGURACIÓN DE PUBLICACIÓN -->
+
+  <section class="wizard-card publication-card">
+
+    <h2>Configuración de publicación</h2>
+
+    <div class="publish-options">
+
+      <label class="publish-option">
+
+        <input
+          name="active"
+          type="checkbox"
+          [(ngModel)]="form.active" />
+
+        <span>
+          <strong>Publicar en el catálogo</strong>
+          <small>Visible para los clientes.</small>
+        </span>
+
+      </label>
+
+      <label class="publish-option">
+
+        <input
+          name="offer"
+          type="checkbox"
+          [(ngModel)]="form.offer" />
+
+        <span>
+          <strong>Marcar como destacado</strong>
+          <small>Visible en el carrusel de destacados.</small>
+        </span>
+
+      </label>
+
+    </div>
+
+  </section>
+
+</div>
+
+        </fieldset>
+
+
+        <!-- ==========================================
+             BOTONES DE NAVEGACIÓN
+        =========================================== -->
+
+        <div class="wizard-actions">
+
+          @if (paso() > 1) {
+
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="busy()"
+              (click)="anteriorPaso()">
+
+              ← Anterior
+
+            </button>
+
+          } @else {
+
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="volver()">
+
+              Cancelar
+
+            </button>
+
+          }
+
+
+          <span class="step-counter">
+
+            Paso {{ paso() }} de 3
+
+          </span>
+
+
+          @if (paso() < 3) {
+
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="!pasoValido(paso()) || busy()"
+              (click)="siguientePaso()">
+
+              Continuar →
+
+            </button>
+
+          } @else {
+
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="
+                busy() ||
+                productoForm.invalid ||
+                !pasoValido(1) ||
+                !pasoValido(2)
               ">
 
-            {{
-            busy()
-            ? 'Guardando...'
-            : form.id
-            ? 'Actualizar producto'
-            : 'Guardar producto'
-            }}
+              {{
+                busy()
+                  ? 'Guardando...'
+                  : form.id
+                    ? 'Actualizar producto'
+                    : 'Guardar producto'
+              }}
 
-          </button>
+            </button>
 
-
-          <button type="button" class="btn-secondary" [disabled]="busy()" (click)="volver()">
-
-            Cancelar
-
-          </button>
+          }
 
         </div>
 
-      </fieldset>
+      </form>
 
-    </form>
-
-  </section>
+    </div>
 
   }
 

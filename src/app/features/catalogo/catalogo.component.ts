@@ -94,7 +94,13 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly pagina = this.portada.pagina;
 
   readonly productosPorPagina = 12;
-  readonly vista = signal<'inicio' | 'todos' | 'ofertas' | 'recientes'>('inicio');
+  readonly vista = signal<
+  'inicio' |
+  'todos' |
+  'destacados' |
+  'ofertas' |
+  'recientes'
+>('inicio');
 
   readonly mostrarPortada = computed(() =>
     this.vista() === 'inicio' && !this.busqueda().trim() && !this.categoria() &&
@@ -116,14 +122,34 @@ readonly recientes = computed(() =>
 
 );
 
-  abrirVista(vista: 'inicio' | 'todos' | 'ofertas' | 'recientes'): void {
-    this.limpiarFiltros();
-    this.vista.set(vista);
-    if (vista !== 'inicio') {
-      requestAnimationFrame(() => document.getElementById('catalogo-productos')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    }
+abrirVista(
+  vista:
+    'inicio' |
+    'todos' |
+    'destacados' |
+    'ofertas' |
+    'recientes'
+): void {
+
+  this.limpiarFiltros();
+
+  this.vista.set(vista);
+
+  if (vista !== 'inicio') {
+
+    requestAnimationFrame(() =>
+
+      document.getElementById('catalogo-productos')
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        })
+
+    );
+
   }
+
+}
 
   ngOnDestroy(): void {
     this.portada.reset();
@@ -134,7 +160,55 @@ readonly recientes = computed(() =>
   // ==========================================
   // NORMALIZAR TEXTO PARA EL BUSCADOR
   // ==========================================
+// ==========================================
+// OFERTAS REALES
+// ==========================================
 
+readonly ofertas = computed(() =>
+
+  this.productos()
+
+    .filter(p =>
+      p.active &&
+      this.esOferta(p)
+    )
+
+    .sort((a, b) => {
+
+      const descuentoA =
+        (1 - a.price / a.reference_price!) * 100;
+
+      const descuentoB =
+        (1 - b.price / b.reference_price!) * 100;
+
+      return descuentoB - descuentoA;
+
+    })
+
+);
+
+
+esOferta(p: Product): boolean {
+
+  return p.reference_price !== null &&
+    p.reference_price > p.price;
+
+}
+
+
+// ==========================================
+// TODOS LOS PRODUCTOS PUBLICADOS
+// ==========================================
+
+readonly todosActivos = computed(() =>
+
+  this.productos()
+
+    .filter(p => p.active)
+
+    .sort((a, b) => b.id - a.id)
+
+);
   private normalizarTexto(valor: unknown): string {
 
     return String(valor ?? '')
@@ -240,8 +314,13 @@ readonly destacados = computed(() =>
 
 
 return p.active &&
-  (this.vista() !== 'ofertas' || p.offer) &&
+
+  (this.vista() !== 'destacados' || p.offer) &&
+
+  (this.vista() !== 'ofertas' || this.esOferta(p)) &&
+
   (this.vista() !== 'recientes' || esProductoNuevo(p)) &&
+
   coincideBusqueda &&
   coincideCategoria &&
   coincideMarca &&

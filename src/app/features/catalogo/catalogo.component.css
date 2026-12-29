@@ -46,3 +46,6 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline:2px solid 
 @media(max-width:600px) { .catalog-page { padding:12px 12px 30px; } .quick-links { margin:12px 0 20px; } .quick-links > * { padding:10px; flex-basis:100%; } .quick-icon { width:34px;height:34px; } .section-heading h2 { font-size:18px; } .section-heading button { font-size:11px; } .filter-panel { gap:8px; } .filter-panel select { min-width:0; flex:1 1 40%; } .catalog-count { margin-left:0; flex-basis:100%; } .product-grid { gap:10px; } .brand-list button { flex-basis:90px; min-height:48px; font-size:12px; } }
 @media(max-width:420px) { .product-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .spinner { animation:none; } }
+.catalog-section {
+  scroll-margin-top: 150px;
+}
