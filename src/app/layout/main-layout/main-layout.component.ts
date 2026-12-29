@@ -6,6 +6,9 @@ import {
   WhatsappChatComponent
 } from '../../shared/component/whatsapp-chat/whatsapp-chat.component';
 
+import { BrandsCarouselComponent } from
+  '../../shared/component/brands-carousel/brands-carousel.component';
+
 
 @Component({
   selector: 'app-main-layout',
@@ -14,9 +17,12 @@ import {
     RouterOutlet,
     HeaderComponent,
     FooterComponent,
-    WhatsappChatComponent
+    WhatsappChatComponent,
+    BrandsCarouselComponent
   ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.css'
 })
-export class MainLayoutComponent {}
+export class MainLayoutComponent {
+  
+}

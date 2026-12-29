@@ -108,15 +108,6 @@
       }
     </section>
 
-    @if (marcas().length) {
-      <section class="brands-section" aria-label="Marcas disponibles">
-        <div class="section-heading"><h2>Nuestras marcas</h2></div>
-        <div class="brand-list">
-          @for (b of marcas(); track b) {
-            <button type="button" (click)="abrirVista('todos'); seleccionarMarca(b)" [class.selected]="marca() === b">{{ b }}</button>
-          }
-        </div>
-      </section>
-    }
+
   }
 </section>

@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.brands-section {
+  background: #edf0f5;
+  padding: 32px 0;
+}
+
+.brands-container {
+  max-width: 1440px;
+  padding: 0 32px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.section-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #101828;
+  border-left: 5px solid #003cff;
+  padding-left: 14px;
+  margin: 0 0 24px;
+}
+
+/* CARRUSEL */
+
+.carousel-wrapper {
+  position: relative;
+}
+
+.brands-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  cursor: grab;
+  user-select: none;
+}
+
+.brands-track::-webkit-scrollbar {
+  display: none;
+}
+
+.brands-track.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+/* TARJETAS */
+
+.brand-card {
+  flex: 0 0 calc((100% - 80px) / 6);
+  height: 90px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #dce1e8;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+  transition: border-color 0.2s, color 0.2s;
+  color: #64748b;
+  font-weight: 800;
+  font-size: 21px;
+}
+
+.brand-card:hover {
+  border-color: #003cff;
+  color: #003cff;
+}
+
+/* FLECHAS */
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background: #fff;
+  color: #003cff;
+  box-shadow: 0 2px 8px #00000010;
+  cursor: pointer;
+}
+
+.carousel-arrow:hover {
+  background: #003cff;
+  color: #fff;
+}
+
+.prev {
+  left: -17px;
+}
+
+.next {
+  right: -17px;
+}
+
+/* PUBLICIDAD */
+
+.advertising-banner {
+  margin-top: 25px;
+  height: 230px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #e5eaf0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #64748b;
+  gap: 6px;
+}
+
+.advertising-banner span {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.advertising-banner small {
+  font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1024px) {
+  .brand-card {
+    flex-basis: calc((100% - 48px) / 4);
+  }
+}
+
+@media (max-width: 768px) {
+  .brands-container {
+    padding: 0 24px;
+  }
+
+  .brand-card {
+    flex-basis: calc((100% - 32px) / 3);
+    height: 75px;
+    font-size: 16px;
+  }
+
+  .advertising-banner {
+    height: 170px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-card {
+    flex-basis: calc((100% - 16px) / 2);
+  }
+}

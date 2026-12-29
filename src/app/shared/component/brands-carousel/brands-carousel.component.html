@@ -1,0 +1,58 @@
+<section class="brands-section">
+
+  <div class="brands-container">
+
+    <h2 class="section-title">Nuestras marcas</h2>
+
+    <div class="carousel-wrapper"
+         (mouseenter)="paused = true"
+         (mouseleave)="paused = false">
+
+      <button
+        type="button"
+        class="carousel-arrow prev"
+        aria-label="Marca anterior"
+        (click)="move(-1)">
+        &#10094;
+      </button>
+
+      <div
+        #carousel
+        class="brands-track"
+        [class.dragging]="dragging"
+        (pointerdown)="startDrag($event)"
+        (pointermove)="onDrag($event)"
+        (pointerup)="stopDrag()"
+        (pointercancel)="stopDrag()"
+        (lostpointercapture)="stopDrag()">
+
+        @for (brand of brands; track brand) {
+
+          <div class="brand-card">
+            <span>{{ brand }}</span>
+          </div>
+
+        }
+
+      </div>
+
+      <button
+        type="button"
+        class="carousel-arrow next"
+        aria-label="Siguiente marca"
+        (click)="move(1)">
+        &#10095;
+      </button>
+
+    </div>
+
+    <!-- BANNER PUBLICITARIO -->
+
+    <div class="advertising-banner">
+      <span>Sin imagen</span>
+      <small>Espacio publicitario</small>
+    </div>
+
+  </div>
+
+</section>
