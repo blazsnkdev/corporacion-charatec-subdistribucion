@@ -9,6 +9,9 @@ import {
 import {
   ProductCarouselComponent
 } from '../../shared/component/product-carousel/product-carousel.component';
+import {
+  BrandsCarouselComponent
+} from '../../shared/component/brands-carousel/brands-carousel.component';
 
 import {
   esProductoNuevo,
@@ -58,7 +61,8 @@ imports: [
   FormsModule,
   ProductCardComponent,
   FeaturedCarouselComponent,
-  ProductCarouselComponent
+  ProductCarouselComponent,
+  BrandsCarouselComponent
 ],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css'
@@ -69,7 +73,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly portada = inject(CatalogoPortadaService);
 
   readonly authService = inject(AuthService);
-
+readonly productosPorPagina = 12;
   private readonly productosService =
     inject(ProductosService);
 
@@ -86,21 +90,14 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly error = signal('');
 
   readonly busqueda = this.portada.busqueda;
-  readonly categoria = signal('');
-  readonly marca = signal('');
+readonly categoria = this.portada.categoria;
+readonly marca = this.portada.marca;
   readonly orden = signal('recent');
   readonly soloStock = this.portada.soloStock;
 
   readonly pagina = this.portada.pagina;
 
-  readonly productosPorPagina = 12;
-  readonly vista = signal<
-  'inicio' |
-  'todos' |
-  'destacados' |
-  'ofertas' |
-  'recientes'
->('inicio');
+readonly vista = this.portada.vistaCatalogo;
 
   readonly mostrarPortada = computed(() =>
     this.vista() === 'inicio' && !this.busqueda().trim() && !this.categoria() &&
@@ -151,10 +148,12 @@ abrirVista(
 
 }
 
-  ngOnDestroy(): void {
-    this.portada.reset();
-  }
-
+ngOnDestroy(): void {
+  this.portada.reset();
+  this.categoria.set('');
+  this.marca.set('');
+  this.vista.set('inicio');
+}
 
 
   // ==========================================
@@ -288,8 +287,7 @@ readonly destacados = computed(() =>
         p.name,
         p.part_number,
         p.brand,
-        p.category,
-        p.specs
+        p.category
 
       ].join(' '));
 
@@ -487,7 +485,7 @@ if (this.vista() === 'recientes') {
 
       const [productos, rate] = await Promise.all([
 
-        this.productosService.listar(),
+        this.productosService.listarCatalogo(),
 
         this.configuracionService.obtenerTipoCambio()
 
@@ -506,6 +504,13 @@ if (this.vista() === 'recientes') {
       this.productos.set(
         productos.filter(p => p.active)
       );
+      this.portada.categoriasMenu.set(
+  this.categorias().filter(Boolean)
+);
+
+this.portada.marcasMenu.set(
+  this.marcas().filter(Boolean)
+);
 
       this.pagina.set(1);
 

@@ -942,3 +942,166 @@
   .catalog-search > input { padding:0 8px; font-size:11px; }
   .catalog-search button { width:42px; }
 }
+
+/* OPCIONES PENDIENTES DE IMPLEMENTACIÓN */
+
+.catalog-header .nav-placeholder:disabled {
+  opacity: 1;
+  color: #ffffff;
+  cursor: default;
+  background: transparent;
+}
+
+.catalog-header .nav-placeholder:hover {
+  background: transparent;
+}
+
+/* NAVEGACIÓN CORPORATIVA */
+
+@media (min-width: 851px) {
+
+  .catalog-header .nav-links {
+    gap: 8px;
+    min-height: 49px;
+    padding: 0;
+    border-top: 1px solid rgba(255,255,255,.18);
+  }
+
+  .catalog-header .nav-link {
+    min-height: 49px;
+    padding: 0 15px;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1px;
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+  }
+
+  .catalog-header .nav-link:hover:not(:disabled) {
+    background: rgba(255,255,255,.07);
+  }
+
+  .catalog-header .nav-link.active,
+  .catalog-header .nav-item-active > .nav-link,
+  .catalog-header .dropdown-open > .nav-link {
+    background: transparent;
+    border-bottom-color: #ffffff;
+  }
+
+  .catalog-header .dropdown-arrow {
+    width: 12px;
+    height: 12px;
+  }
+
+  .catalog-header .nav-placeholder:disabled {
+    border-bottom-color: transparent;
+  }
+
+}
+/* MEGA MENU CHARATEC */
+
+.mega-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 250;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+
+  width: min(780px, calc(100vw - 60px));
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #003bff;
+  border-radius: 0 0 10px 10px;
+
+  box-shadow: 0 15px 35px rgba(15, 23, 42, .16);
+}
+
+.mega-menu[hidden] {
+  display: none !important;
+}
+
+.mega-column {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mega-column + .mega-column {
+  border-left: 1px solid #e2e8f0;
+  padding-left: 18px;
+}
+
+.mega-column h3 {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+
+  color: #003bff;
+  background: #edf2ff;
+  border-radius: 5px;
+
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+.mega-column button {
+  width: 100%;
+  padding: 10px 12px;
+
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+
+  color: #334155;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.mega-column button:hover {
+  background: #edf2ff;
+  color: #003bff;
+}
+
+.mega-column button:focus-visible {
+  outline: 2px solid #003bff;
+  outline-offset: -2px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+  .mega-menu {
+    position: static;
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-height: none;
+    padding: 14px;
+    gap: 18px;
+    border-radius: 6px;
+    box-shadow: none;
+  }
+
+  .mega-column + .mega-column {
+    padding-left: 0;
+    border-left: none;
+  }
+
+}

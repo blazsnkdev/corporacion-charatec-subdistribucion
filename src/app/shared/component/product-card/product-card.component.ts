@@ -134,41 +134,6 @@ readonly tipoProducto = computed(() => {
 
 
   // ==========================================
-  // ESPECIFICACIONES
-  // ==========================================
-
-  readonly especificaciones = computed(() => {
-
-    const pn = (this.product().part_number ?? '')
-      .trim()
-      .toUpperCase();
-
-    return (this.product().specs || '')
-
-      .split(/\r?\n/)
-
-      .map(s => s.trim())
-
-      .filter(Boolean)
-
-      .filter(spec => {
-
-        const texto = spec
-          .replace(
-            /^(PN|P\/N|PART NUMBER|NÚMERO DE PARTE)\s*:\s*/i,
-            ''
-          )
-          .trim()
-          .toUpperCase();
-
-        return !pn || texto !== pn;
-
-      });
-
-  });
-
-
-  // ==========================================
   // COTIZACION POR WHATSAPP
   // ==========================================
 

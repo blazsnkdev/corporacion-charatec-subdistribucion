@@ -10,7 +10,8 @@
     </div>
 
     <div class="heading-actions">
-      <button type="button" class="btn-secondary" [disabled]="busy() || cargando() || error() || tipoCambio() <= 0" (click)="importacionVisible.set(true)">Actualizar precios</button>
+      <button type="button" class="btn-secondary" [disabled]="busy() || cargando() || error() || tipoCambio() <= 0"
+        (click)="importacionVisible.set(true)">Actualizar precios</button>
       <button type="button" class="btn-primary" [disabled]="busy()" (click)="nuevoProducto()">+ Nuevo producto</button>
     </div>
 
@@ -56,170 +57,372 @@
 
   }
 
-    <!-- INVENTARIO -->
-    <section class="panel inventory-panel">
+  <!-- INVENTARIO -->
+  <section class="panel inventory-panel">
 
-      <div class="panel-heading">
+    <div class="panel-heading">
 
-        <h2>Inventario de productos</h2>
+      <h2>Inventario de productos</h2>
 
-        <p>
-          {{ totalProductos() }} productos registrados.
-        </p>
+      <p>
+        {{ totalProductos() }} productos registrados.
+      </p>
 
-      </div>
-
-      <div class="inventory-filters">
-
-        <input type="search" placeholder="Buscar artículo, PN o marca..." [ngModel]="busqueda()"
-          (ngModelChange)="cambiarBusqueda($event)" />
-
-        <select [ngModel]="filtroEstado()" (ngModelChange)="cambiarFiltro($event)">
-
-          <option value="">Todos</option>
-          <option value="active">Publicados</option>
-          <option value="hidden">Ocultos</option>
-          <option value="nostock">Sin stock</option>
-
-        </select>
-
-      </div>
-
-      <div class="inventory-actions">
-
-        <button type="button" class="btn-secondary" [disabled]="busy() || cargando()" (click)="cargarDatos()">
-
-          Actualizar
-
-        </button>
-
-        
-
-      </div>
-
-      @if (cargando()) {
-
-      <div class="empty-state">
-
-        Cargando inventario...
-
-      </div>
-
-      } @else if (tipoCambio() > 0) {
-
-      <div class="table-wrapper">
-
-        <table>
-
-          <thead>
-
-            <tr>
-              <th>Cód.</th><th>Imagen</th><th>Artículo</th><th>Part Number</th><th>Venta USD (incl. IGV)</th><th>Venta PEN (incl. IGV)</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            @for (p of productosPaginados(); track p.id) {
-
-            <tr>
-            <td>{{ p.id }}</td>
-
-              <td>
-
-<div class="product-thumbnail">@if (p.photo) { <img [src]="p.photo" [alt]="p.name" loading="lazy"/> } @else { <span>Sin foto</span> }</div></td>
-<td class="article"><strong>{{ p.name }}</strong></td><td>{{ p.part_number || '—' }}</td>
-<td class="price-cell">US$ {{ money(p,'USD') | number:'1.2-2' }}</td><td class="price-cell">S/ {{ money(p,'PEN') | number:'1.2-2' }}</td>
-              <td>
-
-                <span class="stock" [class.stock-zero]="p.stock === 0">
-
-                  {{ p.stock }}
-
-                </span>
-
-              </td>
-
-              <td>
-
-                <span class="status" [class.published]="p.active">
-
-                  {{ p.active
-                  ? 'Publicado'
-                  : 'Oculto' }}
-
-                </span>
-
-              </td>
-
-              <td>
-
-                <div class="row-actions">
-
-                  <button class="btn-edit" [disabled]="busy()" (click)="editar(p)">
-
-                    Editar
-
-                  </button>
-
-                  <button class="btn-hide" [disabled]="busy()" (click)="cambiarPublicacion(p)">
-
-                    {{ p.active
-                    ? 'Ocultar'
-                    : 'Publicar' }}
-
-                  </button>
-
-                  <button class="btn-delete" [disabled]="busy()" (click)="eliminar(p)">
-
-                    Eliminar
-
-                  </button>
-
-                </div>
-
-              </td>
-
-            </tr>
-
-            } @empty {
-
-            <tr>
-
-              <td colspan="9" class="empty-state">
-
-                No hay productos para mostrar.
-
-              </td>
-
-            </tr>
-
-            }
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <div class="pagination pagination-inventory">
-      <span>Mostrando {{ desde() }} - {{ hasta() }} de {{ productosFiltrados().length }} productos</span>
-      <div class="pagination-controls">
-        <label for="pageSize">Filas:</label><select id="pageSize" [ngModel]="cantidadPorPagina()" (ngModelChange)="cambiarCantidad($event)">@for (n of [10,20,50,100]; track n) {<option [ngValue]="n">{{n}}</option>}</select>
-        <button type="button" class="btn-secondary" [disabled]="pagina()<=1" (click)="anterior()">Anterior</button>
-        <span>{{pagina()}} / {{totalPaginas()}}</span>
-        <button type="button" class="btn-secondary" [disabled]="pagina()>=totalPaginas()" (click)="siguiente()">Siguiente</button>
-      </div>
     </div>
+
+    <div class="inventory-filters">
+
+      <input type="search" placeholder="Buscar artículo, PN o marca..." [ngModel]="busqueda()"
+        (ngModelChange)="cambiarBusqueda($event)" />
+
+      <select [ngModel]="filtroEstado()" (ngModelChange)="cambiarFiltro($event)">
+
+        <option value="">Todos</option>
+        <option value="active">Publicados</option>
+        <option value="hidden">Ocultos</option>
+        <option value="nostock">Sin stock</option>
+
+      </select>
+
+    </div>
+
+    <div class="inventory-actions">
+
+      <button type="button" class="btn-secondary" [disabled]="busy() || cargando() || totalPendientes() > 0"
+        (click)="cargarDatos()">
+
+        Actualizar
+
+      </button>
+
+      @if (totalPendientes() > 0) {
+
+      <span class="pending-count">
+
+        {{ totalPendientes() }} cambios pendientes
+
+      </span>
+
+      <button type="button" class="btn-secondary" [disabled]="busy()" (click)="descartarCambios()">
+
+        Descartar
+
+      </button>
 
       }
 
-    </section>
+      <button type="button" class="btn-primary save-products" [disabled]="
+      busy() ||
+      cargando() ||
+      totalSeleccionados() === 0
+    " (click)="guardarSeleccionados()">
+
+        {{ busy()
+        ? 'Procesando...'
+        : 'Guardar cambios (' + totalSeleccionados() + ')' }}
+
+      </button>
+
+    </div>
+
+    @if (cargando()) {
+
+    <div class="empty-state">
+
+      Cargando inventario...
+
+    </div>
+
+    } @else if (tipoCambio() > 0) {
+
+<div class="table-wrapper">
+
+  <table class="inventory-table">
+
+    <thead>
+
+      <tr>
+
+        <th class="selection-cell">
+
+          <input
+            type="checkbox"
+            aria-label="Seleccionar cambios de esta página"
+            [checked]="todosSeleccionados()"
+            [disabled]="busy() || totalPendientes() === 0"
+            (change)="seleccionarTodos($any($event.target).checked)"
+          />
+
+        </th>
+
+        <th>Cód.</th>
+        <th>Imagen</th>
+        <th>Artículo</th>
+        <th>Part Number</th>
+        <th>USD (incl. IGV)</th>
+        <th>PEN (incl. IGV)</th>
+        <th>Stock</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      @for (p of productosPaginados(); track p.id) {
+
+        <tr [class.row-modified]="!!ediciones()[p.id]">
+
+          <!-- SELECCION -->
+
+          <td class="selection-cell">
+
+            @if (guardados().has(p.id)) {
+
+              <span
+                class="saved-check"
+                title="Guardado correctamente">
+
+                ✓
+
+              </span>
+
+            } @else {
+
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Seleccionar producto ' + p.id"
+                [checked]="seleccionados().has(p.id)"
+                [disabled]="busy() || !ediciones()[p.id]"
+                (change)="seleccionar(
+                  p.id,
+                  $any($event.target).checked
+                )"
+              />
+
+            }
+
+          </td>
+
+          <td>{{ p.id }}</td>
+
+          <!-- IMAGEN -->
+
+          <td>
+
+            <div class="product-thumbnail">
+
+              @if (p.photo) {
+
+                <img
+                  [src]="p.photo"
+                  [alt]="p.name"
+                  loading="lazy"
+                />
+
+              } @else {
+
+                <span>Sin foto</span>
+
+              }
+
+            </div>
+
+          </td>
+
+          <!-- NOMBRE EDITABLE -->
+
+          <td class="article">
+
+            <button
+              type="button"
+              class="product-name-link"
+              [disabled]="busy() || totalPendientes() > 0"
+              [title]="p.name"
+              (click)="editar(p)">
+
+              {{ p.name }}
+
+            </button>
+
+          </td>
+
+          <td class="pn-cell">
+
+            {{ p.part_number || '—' }}
+
+          </td>
+
+          <!-- PRECIO USD -->
+
+          <td class="price-cell">
+
+            <div class="inline-price">
+
+              <span>US$</span>
+
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                [attr.aria-label]="'Precio USD del producto ' + p.id"
+                [ngModel]="precioEditable(p, 'USD')"
+                (ngModelChange)="modificarPrecio(p, 'USD', $event)"
+                [disabled]="busy()"
+                [class.price-modified]="!!ediciones()[p.id]"
+              />
+
+            </div>
+
+          </td>
+
+          <!-- PRECIO PEN -->
+
+          <td class="price-cell">
+
+            <div class="inline-price">
+
+              <span>S/</span>
+
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                [attr.aria-label]="'Precio PEN del producto ' + p.id"
+                [ngModel]="precioEditable(p, 'PEN')"
+                (ngModelChange)="modificarPrecio(p, 'PEN', $event)"
+                [disabled]="busy()"
+                [class.price-modified]="!!ediciones()[p.id]"
+              />
+
+            </div>
+
+          </td>
+
+          <!-- STOCK -->
+
+          <td class="stock-cell">
+
+            <span
+              class="stock"
+              [class.stock-zero]="p.stock === 0">
+
+              {{ p.stock }}
+
+            </span>
+
+          </td>
+
+          <!-- ESTADO -->
+
+          <td>
+
+            <div class="publication-control">
+
+              <button
+                type="button"
+                role="switch"
+                class="publication-switch"
+                [class.switch-active]="p.active"
+                [attr.aria-checked]="p.active"
+                [attr.aria-label]="'Cambiar publicación de ' + p.name"
+                [title]="p.active ? 'Ocultar producto' : 'Publicar producto'"
+                [disabled]="busy()"
+                (click)="cambiarPublicacion(p)">
+
+                <span class="switch-thumb"></span>
+
+              </button>
+
+              <small>
+
+                {{ p.active ? 'Publicado' : 'Oculto' }}
+
+              </small>
+
+            </div>
+
+          </td>
+
+          <!-- ACCIONES -->
+
+          <td>
+
+            <div class="row-actions">
+
+              <button
+                type="button"
+                class="btn-delete icon-action"
+                [disabled]="busy() || totalPendientes() > 0"
+                title="Eliminar producto"
+                aria-label="Eliminar producto"
+                (click)="eliminar(p)">
+
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round">
+
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4h8v2"/>
+                  <path d="m5 6 1 14h12l1-14"/>
+                  <path d="M10 10v6M14 10v6"/>
+
+                </svg>
+
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      } @empty {
+
+        <tr>
+
+          <td colspan="10" class="empty-state">
+
+            No hay productos para mostrar.
+
+          </td>
+
+        </tr>
+
+      }
+
+    </tbody>
+
+  </table>
+
+</div>
+
+    <div class="pagination pagination-inventory">
+      <span>Mostrando {{ desde() }} - {{ hasta() }} de {{ productosFiltrados().length }} productos</span>
+      <div class="pagination-controls">
+        <label for="pageSize">Filas:</label><select id="pageSize" [ngModel]="cantidadPorPagina()"
+          (ngModelChange)="cambiarCantidad($event)">@for (n of [10,20,50,100]; track n) {<option [ngValue]="n">{{n}}
+          </option>}</select>
+        <button type="button" class="btn-secondary" [disabled]="pagina()<=1" (click)="anterior()">Anterior</button>
+        <span>{{pagina()}} / {{totalPaginas()}}</span>
+        <button type="button" class="btn-secondary" [disabled]="pagina()>=totalPaginas()"
+          (click)="siguiente()">Siguiente</button>
+      </div>
+    </div>
+
+    }
+
+  </section>
 
 
-@if (importacionVisible()) { <app-importacion [productos]="productos()" [rate]="tipoCambio()" (cerrar)="importacionVisible.set(false)" (importado)="importacionTerminada()"/> }
+  @if (importacionVisible()) { <app-importacion [productos]="productos()" [rate]="tipoCambio()"
+    (cerrar)="importacionVisible.set(false)" (importado)="importacionTerminada()" /> }
 </section>

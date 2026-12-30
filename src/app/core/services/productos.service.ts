@@ -95,26 +95,26 @@ export class ProductosService {
     );
 
   }
-async obtenerPorId(id: number): Promise<Product> {
+  async obtenerPorId(id: number): Promise<Product> {
 
-  const { data, error } = await this.db
-    .from('products')
-    .select('*')
-    .eq('id', id)
-    .single();
+    const { data, error } = await this.db
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .single();
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    const producto = data as Product;
+
+    return {
+      ...producto,
+      photo: await this.obtenerImagen(producto.image)
+    };
+
   }
-
-  const producto = data as Product;
-
-  return {
-    ...producto,
-    photo: await this.obtenerImagen(producto.image)
-  };
-
-}
   // =====================================
   // OBTENER IMAGEN
   // =====================================
@@ -167,17 +167,17 @@ async obtenerPorId(id: number): Promise<Product> {
 
   }
   async exportarPrecios(): Promise<PrecioExportado[]> {
-  const {data,error} = await this.db.rpc('exportar_precios_excel');
-  if (error) throw error;
-  if (!Array.isArray(data)) throw new Error('Respuesta inválida.');
-  return data as PrecioExportado[];
-}
+    const { data, error } = await this.db.rpc('exportar_precios_excel');
+    if (error) throw error;
+    if (!Array.isArray(data)) throw new Error('Respuesta inválida.');
+    return data as PrecioExportado[];
+  }
 
-async actualizarPrecios(filas: CambioPrecio[], rate: number): Promise<number> {
-  const {data,error} = await this.db.rpc('actualizar_precios_excel', {p_filas: filas,p_rate: rate});
-  if (error) throw error;
-  return Number(data);
-}
+  async actualizarPrecios(filas: CambioPrecio[], rate: number): Promise<number> {
+    const { data, error } = await this.db.rpc('actualizar_precios_excel', { p_filas: filas, p_rate: rate });
+    if (error) throw error;
+    return Number(data);
+  }
 
 
   // =====================================
@@ -294,124 +294,124 @@ async actualizarPrecios(filas: CambioPrecio[], rate: number): Promise<number> {
 
   }
 
-// ==========================================
-// OBTENER COSTOS PRIVADOS DEL PRODUCTO
-// ==========================================
+  // ==========================================
+  // OBTENER COSTOS PRIVADOS DEL PRODUCTO
+  // ==========================================
 
-async obtenerCosto(
-  productId: number
-): Promise<ProductCost | null> {
+  async obtenerCosto(
+    productId: number
+  ): Promise<ProductCost | null> {
 
-  const { data, error } = await this.db
+    const { data, error } = await this.db
 
-    .from('product_costs')
+      .from('product_costs')
 
-    .select('*')
+      .select('*')
 
-    .eq('product_id', productId)
+      .eq('product_id', productId)
 
-    .maybeSingle();
+      .maybeSingle();
 
-  if (error) {
+    if (error) {
 
-    throw error;
+      throw error;
+
+    }
+
+    return data as ProductCost | null;
 
   }
 
-  return data as ProductCost | null;
+  // ==========================================
+  // GUARDAR PRODUCTO CON COSTOS
+  // ==========================================
 
-}
+  async guardarConCostos(
 
-// ==========================================
-// GUARDAR PRODUCTO CON COSTOS
-// ==========================================
+    product: Product,
 
-async guardarConCostos(
+    costo: ProductCostInput | null,
 
-  product: Product,
+    file: File | null = null,
 
-  costo: ProductCostInput | null,
+    modo: 'automatico' | 'manual' = 'automatico'
 
-  file: File | null = null,
+  ): Promise<number> {
 
-  modo: 'automatico' | 'manual' = 'automatico'
+    const {
 
-): Promise<number> {
+      id,
+      photo,
+      ...payload
 
-  const {
-
-    id,
-    photo,
-    ...payload
-
-  } = product;
+    } = product;
 
 
-  // VALIDAR COSTOS
+    // VALIDAR COSTOS
 
-  if (costo !== null) {
+    if (costo !== null) {
+
+      if (
+
+        !Number.isFinite(costo.purchase_cost) ||
+
+        !Number.isFinite(costo.profit_percentage) ||
+
+        costo.purchase_cost < 0 ||
+
+        costo.profit_percentage < 0
+
+      ) {
+
+        throw new Error(
+          'Revisa el costo de compra y la ganancia.'
+        );
+
+      }
+
+    }
+
+
+    // VALIDAR COSTO EN MODO MANUAL
 
     if (
 
-      !Number.isFinite(costo.purchase_cost) ||
+      modo === 'manual' &&
 
-      !Number.isFinite(costo.profit_percentage) ||
-
-      costo.purchase_cost < 0 ||
-
-      costo.profit_percentage < 0
+      (
+        costo === null ||
+        costo.purchase_cost <= 0
+      )
 
     ) {
 
       throw new Error(
-        'Revisa el costo de compra y la ganancia.'
+        'Ingresa el costo de compra.'
       );
 
     }
 
-  }
+
+    // SUBIR IMAGEN
+
+    let uploaded = '';
+
+    if (file) {
+
+      uploaded = await this.subirImagen(file);
+
+      payload.image = uploaded;
+
+    }
 
 
-  // VALIDAR COSTO EN MODO MANUAL
+    // GUARDAR PRODUCTO
 
-  if (
+    const { data, error } =
 
-    modo === 'manual' &&
+      modo === 'manual'
 
-    (
-      costo === null ||
-      costo.purchase_cost <= 0
-    )
-
-  ) {
-
-    throw new Error(
-      'Ingresa el costo de compra.'
-    );
-
-  }
-
-
-  // SUBIR IMAGEN
-
-  let uploaded = '';
-
-  if (file) {
-
-    uploaded = await this.subirImagen(file);
-
-    payload.image = uploaded;
-
-  }
-
-
-  // GUARDAR PRODUCTO
-
-  const { data, error } =
-
-    modo === 'manual'
-
-      ? await this.db.rpc(
+        ? await this.db.rpc(
 
           'guardar_producto_manual_con_costos',
 
@@ -428,7 +428,7 @@ async guardarConCostos(
 
         )
 
-      : await this.db.rpc(
+        : await this.db.rpc(
 
           'guardar_producto_con_costos',
 
@@ -449,15 +449,15 @@ async guardarConCostos(
         );
 
 
-  if (error) {
+    if (error) {
 
-    throw error;
+      throw error;
+
+    }
+
+    return Number(data);
 
   }
-
-  return Number(data);
-
-}
   // =====================================
   // ELIMINAR PRODUCTO
   // =====================================
@@ -477,47 +477,47 @@ async guardarConCostos(
 
   }
 
-// ==========================================
-// IMPORTAR PRODUCTOS DESDE EXCEL
-// ==========================================
+  // ==========================================
+  // IMPORTAR PRODUCTOS DESDE EXCEL
+  // ==========================================
 
-async importarExcel(
+  async importarExcel(
 
-  productos: ProductoImportacion[]
+    productos: ProductoImportacion[]
 
-): Promise<ResultadoImportacion> {
+  ): Promise<ResultadoImportacion> {
 
-  if (
-    !Array.isArray(productos) ||
-    productos.length === 0 ||
-    productos.length > 1000
-  ) {
+    if (
+      !Array.isArray(productos) ||
+      productos.length === 0 ||
+      productos.length > 1000
+    ) {
 
-    throw new Error(
-      'Debes importar entre 1 y 1000 productos.'
-    );
+      throw new Error(
+        'Debes importar entre 1 y 1000 productos.'
+      );
 
-  }
-
-  const { data, error } = await this.db.rpc(
-
-    'importar_productos_excel',
-
-    {
-      p_productos: productos
     }
 
-  );
+    const { data, error } = await this.db.rpc(
 
-  if (error) {
+      'importar_productos_excel',
 
-    throw error;
+      {
+        p_productos: productos
+      }
+
+    );
+
+    if (error) {
+
+      throw error;
+
+    }
+
+    return data as ResultadoImportacion;
 
   }
-
-  return data as ResultadoImportacion;
-
-}
 
   // =====================================
   // IMPORTAR PRODUCTOS DE EJEMPLO
@@ -544,65 +544,118 @@ async importarExcel(
     }
 
   }
-// ==========================================
-// GUARDAR PRODUCTO CON PRECIO FINAL MANUAL
-// ==========================================
+  async actualizarPublicacion(
+    id: number,
+    active: boolean
+  ): Promise<void> {
 
-async guardarPrecioFinal(
-  product: Product,
-  file: File | null = null
-): Promise<number> {
+    const { error } = await this.db
+      .from('products')
+      .update({ active })
+      .eq('id', id)
+      .select('id')
+      .single();
 
-  const payload = {
-    name: product.name,
-    part_number: product.part_number,
-    model: product.model,
-    brand: product.brand,
-    category: product.category,
-    price: product.price,
-    currency: product.currency,
-    stock: product.stock,
-    image: product.image,
-    specs: product.specs,
-    active: product.active,
-    offer: product.offer,
-    reference_price: product.reference_price,
-    tags: product.tags ?? []
-  };
-
-  let uploaded = '';
-
-  if (file) {
-
-    uploaded = await this.subirImagen(file);
-
-    payload.image = uploaded;
-
-  }
-
-  const { data, error } = await this.db.rpc(
-    'guardar_producto_precio_final',
-    {
-      p_id: product.id || 0,
-      p_producto: payload
-    }
-  );
-
-  if (error) {
-
-    if (uploaded) {
-      await this.db.storage
-        .from(this.bucket)
-        .remove([uploaded]);
+    if (error) {
+      throw error;
     }
 
-    throw error;
+  }
+  async listarCatalogo(): Promise<Product[]> {
+
+    const { data, error } = await this.db
+      .from('products')
+      .select(`
+      id,
+      name,
+      brand,
+      category,
+      price,
+      currency,
+      stock,
+      image,
+      active,
+      offer,
+      reference_price,
+      part_number,
+      model,
+      tags
+    `)
+      .eq('active', true)
+      .order('id');
+
+    if (error) {
+      throw error;
+    }
+
+    return Promise.all(
+      (data ?? []).map(async product => ({
+        ...product,
+        specs: '',
+        photo: await this.obtenerImagen(product.image)
+      } as Product))
+    );
 
   }
+  // ==========================================
+  // GUARDAR PRODUCTO CON PRECIO FINAL MANUAL
+  // ==========================================
 
-  return Number(data);
+  async guardarPrecioFinal(
+    product: Product,
+    file: File | null = null
+  ): Promise<number> {
 
-}
+    const payload = {
+      name: product.name,
+      part_number: product.part_number,
+      model: product.model,
+      brand: product.brand,
+      category: product.category,
+      price: product.price,
+      currency: product.currency,
+      stock: product.stock,
+      image: product.image,
+      specs: product.specs,
+      active: product.active,
+      offer: product.offer,
+      reference_price: product.reference_price,
+      tags: product.tags ?? []
+    };
+
+    let uploaded = '';
+
+    if (file) {
+
+      uploaded = await this.subirImagen(file);
+
+      payload.image = uploaded;
+
+    }
+
+    const { data, error } = await this.db.rpc(
+      'guardar_producto_precio_final',
+      {
+        p_id: product.id || 0,
+        p_producto: payload
+      }
+    );
+
+    if (error) {
+
+      if (uploaded) {
+        await this.db.storage
+          .from(this.bucket)
+          .remove([uploaded]);
+      }
+
+      throw error;
+
+    }
+
+    return Number(data);
+
+  }
 
 
 }

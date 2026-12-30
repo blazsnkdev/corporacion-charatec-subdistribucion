@@ -44,14 +44,14 @@ interface NavChild {
 }
 
 interface NavItem {
-
   id: string;
   label: string;
   route?: string;
   icon?: string;
   exact?: boolean;
   children?: NavChild[];
-
+  placeholder?: boolean;
+  showArrow?: boolean;
 }
 
 
@@ -155,7 +155,35 @@ constructor() {
 
   );
 
+abrirCatalogoDesdeMenu(
+  categoria = '',
+  marca = '',
+  vista: 'todos' | 'ofertas' | 'recientes' | 'destacados' = 'todos'
+): void {
 
+  this.portada.busqueda.set('');
+  this.portada.soloStock.set(false);
+
+  this.portada.categoria.set(categoria);
+  this.portada.marca.set(marca);
+  this.portada.vistaCatalogo.set(vista);
+
+  this.portada.pagina.set(1);
+
+  this.cerrarMenu();
+
+  requestAnimationFrame(() => {
+
+    document
+      .getElementById('catalogo-productos')
+      ?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+
+  });
+
+}
   // ==========================================
   // SUBTITULO SEGUN TIPO DE CUENTA
   // ==========================================
@@ -270,31 +298,60 @@ constructor() {
         }
       ];
     }
+// CLIENTE EMPRESA
 
-    // CLIENTE EMPRESA
-    if (auth.distributor()) {
-      if (auth.allowed()) {
-        return [
+if (auth.distributor()) {
+
+  if (auth.allowed()) {
+
+    return [
+      {
+        id: 'catalogo',
+        label: 'Catálogo',
+        icon: 'package',
+        children: [
           {
-            id: 'catalogo',
-            label: 'Catálogo',
+            label: 'Ver catálogo',
             route: '/catalogo',
-            icon: 'package'
+            icon: 'grid'
           }
-        ];
+        ]
+      },
+      {
+        id: 'manuales',
+        label: 'Manuales',
+        placeholder: true,
+        showArrow: true
+      },
+      {
+        id: 'servicio-tecnico',
+        label: 'Servicio técnico',
+        placeholder: true
+      },
+      {
+        id: 'nosotros',
+        label: 'Nosotros',
+        placeholder: true,
+        showArrow: true
       }
+    ];
 
-      if (auth.pendiente()) {
-        return [
-          {
-            id: 'estado-cuenta',
-            label: 'Estado de mi cuenta',
-            route: '/pendiente',
-            icon: 'user'
-          }
-        ];
+  }
+
+  if (auth.pendiente()) {
+
+    return [
+      {
+        id: 'estado-cuenta',
+        label: 'Estado de mi cuenta',
+        route: '/pendiente',
+        icon: 'user'
       }
-    }
+    ];
+
+  }
+
+}
 
     // Los clientes particulares ya no tienen opciones de sorteos.
     return [];

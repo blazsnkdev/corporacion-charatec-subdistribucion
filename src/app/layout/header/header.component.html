@@ -7,15 +7,16 @@
 
     <div class="container header-content">
 
-@if (headerB2B()) {
+      @if (headerB2B()) {
       <span class="exchange-top">Tipo de cambio:
         @if (tipoCambio() > 0) {
-          <strong>US$ 1 = S/ {{ tipoCambio() | number:'1.2-4' }}</strong>
+        <strong>US$ 1 = S/ {{ tipoCambio() | number:'1.2-4' }}</strong>
         } @else {
-          <strong>—</strong>
+        <strong>—</strong>
         }
       </span>
-      <a class="top-contact" href="https://wa.me/51943771361" target="_blank" rel="noopener noreferrer">Atención comercial · +51 943 771 361</a>
+      <a class="top-contact" href="https://wa.me/51943771361" target="_blank" rel="noopener noreferrer">Atención
+        comercial · +51 943 771 361</a>
       } @else {
       <span class="header-tag">
 
@@ -64,21 +65,22 @@
 
       </a>
 
-@if (headerB2B()) {
-        <form class="catalog-search" (submit)="irAResultados($event)" role="search">
-          <input #search type="search" aria-label="Buscar en el catálogo"
-            placeholder="Buscar producto, marca, modelo, PN..."
-            [value]="portada.busqueda()" (input)="portada.buscar(search.value)" />
-          <label class="header-stock">
-            <input #inStock type="checkbox" [checked]="portada.soloStock()"
-              (change)="portada.filtrarStock(inStock.checked)" /> Con stock
-          </label>
-          <button type="submit" aria-label="Ir a resultados" title="Ir a resultados">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
-            </svg>
-          </button>
-        </form>
+      @if (headerB2B()) {
+      <form class="catalog-search" (submit)="irAResultados($event)" role="search">
+        <input #search type="search" aria-label="Buscar en el catálogo"
+          placeholder="Buscar producto, marca, modelo, PN..." [value]="portada.busqueda()"
+          (input)="portada.buscar(search.value)" />
+        <label class="header-stock">
+          <input #inStock type="checkbox" [checked]="portada.soloStock()"
+            (change)="portada.filtrarStock(inStock.checked)" /> Con stock
+        </label>
+        <button type="submit" aria-label="Ir a resultados" title="Ir a resultados">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </form>
       }
 
       <!-- ==================================
@@ -97,7 +99,106 @@
                  MENU CON SUBMENU
             =================================== -->
 
-          @if (item.children?.length) {
+          @if (
+          item.id === 'catalogo' &&
+          authService.distributor() &&
+          headerB2B() &&
+          esPortada()
+          ) {
+
+          <button type="button" class="nav-link dropdown-toggle" (click)="alternarSubmenu(item.id)"
+            [attr.aria-expanded]="esSubmenuAbierto(item.id)" aria-controls="mega-catalogo">
+
+            Catálogo
+
+            <svg class="dropdown-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+
+              <path d="m6 9 6 6 6-6" />
+
+            </svg>
+
+          </button>
+
+          <div id="mega-catalogo" class="mega-menu" [hidden]="!esSubmenuAbierto(item.id)">
+
+            <!-- CATEGORIAS -->
+
+            <div class="mega-column">
+
+              <h3>Categorías</h3>
+
+              @for (
+              categoria of portada.categoriasMenu();
+              track categoria
+              ) {
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu(categoria)">
+
+                {{ categoria }}
+
+              </button>
+
+              }
+
+            </div>
+
+            <!-- MARCAS -->
+
+            <div class="mega-column">
+
+              <h3>Marcas</h3>
+
+              @for (
+              marca of portada.marcasMenu();
+              track marca
+              ) {
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu('', marca)">
+
+                {{ marca }}
+
+              </button>
+
+              }
+
+            </div>
+
+            <!-- ACCESOS RAPIDOS -->
+
+            <div class="mega-column">
+
+              <h3>Explorar catálogo</h3>
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu()">
+
+                Todos los productos
+
+              </button>
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu('', '', 'recientes')">
+
+                Nuevos ingresos
+
+              </button>
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu('', '', 'ofertas')">
+
+                Ofertas y descuentos
+
+              </button>
+
+              <button type="button" (click)="abrirCatalogoDesdeMenu('', '', 'destacados')">
+
+                Productos destacados
+
+              </button>
+
+            </div>
+
+          </div>
+
+          } @else if (item.children?.length) {
 
           <button type="button" class="nav-link dropdown-toggle" [class.active]="esMenuActivo(item)"
             [attr.aria-expanded]="esSubmenuAbierto(item.id)" [attr.aria-controls]="'submenu-' + item.id"
@@ -276,8 +377,29 @@
           <!-- ==================================
                  ENLACES DIRECTOS
             =================================== -->
+          } @else if (item.placeholder) {
+
+          <button type="button" class="nav-link nav-placeholder" disabled>
+
+            <span class="nav-label">
+              {{ item.label }}
+            </span>
+
+            @if (item.showArrow) {
+
+            <svg class="dropdown-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+              <path d="m6 9 6 6 6-6" />
+
+            </svg>
+
+            }
+
+          </button>
 
           } @else if (item.route; as ruta) {
+
 
           <a class="nav-link" [routerLink]="ruta" routerLinkActive="active" [routerLinkActiveOptions]="{
                   exact: item.exact ?? false
