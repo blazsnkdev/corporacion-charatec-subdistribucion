@@ -2,531 +2,453 @@
 
   @if (cargando()) {
 
-    <div class="loading-state" role="status">
+  <div class="loading-state" role="status">
 
-      <div class="spinner"></div>
+    <div class="spinner"></div>
 
-      <h2>Cargando catálogo mayorista</h2>
+    <h2>Cargando catálogo mayorista</h2>
 
-      <p>Consultando productos y precios actualizados...</p>
+    <p>Consultando productos y precios actualizados...</p>
 
-    </div>
+  </div>
 
   } @else if (error()) {
 
-    <div class="error-state" role="alert">
+  <div class="error-state" role="alert">
 
-      <h2>No se pudo cargar el catálogo</h2>
+    <h2>No se pudo cargar el catálogo</h2>
 
-      <p>{{ error() }}</p>
+    <p>{{ error() }}</p>
 
-      <button
-        class="btn-primary"
-        (click)="cargarCatalogo()">
+    <button class="btn-primary" (click)="cargarCatalogo()">
 
-        Volver a intentar
+      Volver a intentar
 
-      </button>
+    </button>
 
-    </div>
+  </div>
 
   } @else {
 
-    <!-- BANNER PRINCIPAL -->
+  <!-- BANNER PRINCIPAL -->
 
-    <app-featured-carousel></app-featured-carousel>
+  <app-featured-carousel></app-featured-carousel>
 
 
-    <!-- ==========================================
+  <!-- ==========================================
          ACCESOS RÁPIDOS
     =========================================== -->
 
-    <div class="quick-links">
+  <div class="quick-links">
 
-      <!-- CATÁLOGO MAYORISTA -->
+    <!-- CATÁLOGO MAYORISTA -->
 
-      <button
-        type="button"
-        (click)="abrirVista('todos')">
+    <button type="button" (click)="abrirVista('todos')">
 
-        <span class="quick-icon">
+      <span class="quick-icon">
 
-          <svg viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="1.7">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
 
-            <rect x="3" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="3" y="14" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
 
-          </svg>
+        </svg>
 
-        </span>
+      </span>
 
-        <span>
+      <span>
 
-          <strong>Catálogo mayorista</strong>
+        <strong>Catálogo mayorista</strong>
 
-          <small>Explorar todos los productos</small>
+        <small>Explorar todos los productos</small>
 
-        </span>
+      </span>
 
-        <span class="quick-arrow">›</span>
+      <span class="quick-arrow">›</span>
+
+    </button>
+
+
+    <!-- OFERTAS -->
+
+    @if (ofertas().length) {
+
+    <button type="button" (click)="abrirVista('ofertas')">
+
+      <span class="quick-icon offer-icon">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+
+          <path d="M3 3h9l9 9-9 9-9-9z" />
+          <circle cx="8" cy="8" r="1.5" />
+
+        </svg>
+
+      </span>
+
+      <span>
+
+        <strong>Ofertas y descuentos</strong>
+
+        <small>Consultar promociones vigentes</small>
+
+      </span>
+
+      <span class="quick-arrow">›</span>
+
+    </button>
+
+    }
+
+
+    <!-- ATENCIÓN COMERCIAL -->
+
+    <a href="https://wa.me/51943771361" target="_blank" rel="noopener noreferrer">
+
+      <span class="quick-icon contact-icon">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+
+          <path d="M21 11a9 9 0 0 1-9 9
+                     10 10 0 0 1-4-.9L3 21
+                     l1.5-4.5A9 9 0 1 1 21 11Z" />
+
+          <path d="M8 8c0 4 4 8 8 8" />
+
+        </svg>
+
+      </span>
+
+      <span>
+
+        <strong>Atención comercial</strong>
+
+        <small>Contactar con un asesor</small>
+
+      </span>
+
+      <span class="quick-arrow">›</span>
+
+    </a>
+
+  </div>
+
+
+  <!-- ==========================================
+         CATÁLOGO
+    =========================================== -->
+
+  <section id="catalogo-productos" class="catalog-section" aria-label="Catálogo">
+
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+
+    <nav class="category-navigation" aria-label="Navegación del catálogo">
+
+      <button type="button" [class.selected]="vista() === 'inicio'" (click)="abrirVista('inicio')">
+
+        Inicio
 
       </button>
 
 
-      <!-- OFERTAS -->
+      <button type="button" [class.selected]="vista() === 'todos'" (click)="abrirVista('todos')">
 
-      @if (ofertas().length) {
+        Todos los productos
 
-        <button
-          type="button"
-          (click)="abrirVista('ofertas')">
+      </button>
 
-          <span class="quick-icon offer-icon">
 
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.7">
+      @if (destacados().length) {
 
-              <path d="M3 3h9l9 9-9 9-9-9z"/>
-              <circle cx="8" cy="8" r="1.5"/>
+      <button type="button" [class.selected]="vista() === 'destacados'" (click)="abrirVista('destacados')">
 
-            </svg>
+        Destacados
 
-          </span>
-
-          <span>
-
-            <strong>Ofertas y descuentos</strong>
-
-            <small>Consultar promociones vigentes</small>
-
-          </span>
-
-          <span class="quick-arrow">›</span>
-
-        </button>
+      </button>
 
       }
 
 
-      <!-- ATENCIÓN COMERCIAL -->
+      @if (recientes().length) {
 
-      <a href="https://wa.me/51943771361"
-         target="_blank"
-         rel="noopener noreferrer">
+      <button type="button" [class.selected]="vista() === 'recientes'" (click)="abrirVista('recientes')">
 
-        <span class="quick-icon contact-icon">
+        Nuevos productos
 
-          <svg viewBox="0 0 24 24"
-               fill="none"
-               stroke="currentColor"
-               stroke-width="1.7">
+      </button>
 
-            <path d="M21 11a9 9 0 0 1-9 9
-                     10 10 0 0 1-4-.9L3 21
-                     l1.5-4.5A9 9 0 1 1 21 11Z"/>
+      }
 
-            <path d="M8 8c0 4 4 8 8 8"/>
 
-          </svg>
+      @if (ofertas().length) {
 
-        </span>
+      <button type="button" [class.selected]="vista() === 'ofertas'" (click)="abrirVista('ofertas')">
 
-        <span>
+        Ofertas
 
-          <strong>Atención comercial</strong>
+      </button>
 
-          <small>Contactar con un asesor</small>
+      }
 
-        </span>
+    </nav>
 
-        <span class="quick-arrow">›</span>
 
-      </a>
+    <!-- ==========================================
+           PANEL DE FILTROS
+      =========================================== -->
+
+    <div class="filter-panel">
+
+      <!-- MARCAS -->
+
+      <select aria-label="Filtrar por marca" [ngModel]="marca()" (ngModelChange)="seleccionarMarca($event)">
+
+        <option value="">
+          Todas las marcas
+        </option>
+
+        @for (b of marcas(); track b) {
+
+        <option [value]="b">
+          {{ b }}
+        </option>
+
+        }
+
+      </select>
+
+
+      <!-- ORDENAMIENTO -->
+
+      <select aria-label="Ordenar productos" [ngModel]="orden()" (ngModelChange)="ordenar($event)">
+
+        <option value="recent">
+          Orden predeterminado
+        </option>
+        <option value="name">
+          Nombre A-Z
+        </option>
+
+        @if (puedeVerPrecios()) {
+
+        <option value="price-asc">Menor precio</option>
+
+        <option value="price-desc">Mayor precio</option>
+
+        <option value="stock">Mayor stock</option>
+
+        }
+
+
+      </select>
+
+
+      <!-- CANTIDAD DE PRODUCTOS -->
+
+      <span class="catalog-count" aria-live="polite">
+
+        {{ filtrados().length }} productos
+
+      </span>
+
+
+      <button class="btn-refresh" type="button" (click)="cargarCatalogo()">
+
+        ↻ Actualizar
+
+      </button>
+
+
+      <button class="clear-filters" type="button" (click)="limpiarFiltros()">
+
+        Limpiar filtros
+
+      </button>
 
     </div>
 
 
     <!-- ==========================================
-         CATÁLOGO
-    =========================================== -->
-
-    <section
-      id="catalogo-productos"
-      class="catalog-section"
-      aria-label="Catálogo">
-
-
-      <!-- NAVEGACIÓN PRINCIPAL -->
-
-      <nav class="category-navigation"
-           aria-label="Navegación del catálogo">
-
-        <button
-          type="button"
-          [class.selected]="vista() === 'inicio'"
-          (click)="abrirVista('inicio')">
-
-          Inicio
-
-        </button>
-
-
-        <button
-          type="button"
-          [class.selected]="vista() === 'todos'"
-          (click)="abrirVista('todos')">
-
-          Todos los productos
-
-        </button>
-
-
-        @if (destacados().length) {
-
-          <button
-            type="button"
-            [class.selected]="vista() === 'destacados'"
-            (click)="abrirVista('destacados')">
-
-            Destacados
-
-          </button>
-
-        }
-
-
-        @if (recientes().length) {
-
-          <button
-            type="button"
-            [class.selected]="vista() === 'recientes'"
-            (click)="abrirVista('recientes')">
-
-            Nuevos productos
-
-          </button>
-
-        }
-
-
-        @if (ofertas().length) {
-
-          <button
-            type="button"
-            [class.selected]="vista() === 'ofertas'"
-            (click)="abrirVista('ofertas')">
-
-            Ofertas
-
-          </button>
-
-        }
-
-      </nav>
-
-
-      <!-- ==========================================
-           PANEL DE FILTROS
-      =========================================== -->
-
-      <div class="filter-panel">
-
-        <!-- MARCAS -->
-
-        <select
-          aria-label="Filtrar por marca"
-          [ngModel]="marca()"
-          (ngModelChange)="seleccionarMarca($event)">
-
-          <option value="">
-            Todas las marcas
-          </option>
-
-          @for (b of marcas(); track b) {
-
-            <option [value]="b">
-              {{ b }}
-            </option>
-
-          }
-
-        </select>
-
-
-        <!-- ORDENAMIENTO -->
-
-        <select
-          aria-label="Ordenar productos"
-          [ngModel]="orden()"
-          (ngModelChange)="ordenar($event)">
-
-          <option value="recent">
-            Orden predeterminado
-          </option>
-
-          <option value="price-asc">
-            Menor precio
-          </option>
-
-          <option value="price-desc">
-            Mayor precio
-          </option>
-
-          <option value="name">
-            Nombre A-Z
-          </option>
-
-          <option value="stock">
-            Mayor stock
-          </option>
-
-        </select>
-
-
-        <!-- CANTIDAD DE PRODUCTOS -->
-
-        <span
-          class="catalog-count"
-          aria-live="polite">
-
-          {{ filtrados().length }} productos
-
-        </span>
-
-
-        <button
-          class="btn-refresh"
-          type="button"
-          (click)="cargarCatalogo()">
-
-          ↻ Actualizar
-
-        </button>
-
-
-        <button
-          class="clear-filters"
-          type="button"
-          (click)="limpiarFiltros()">
-
-          Limpiar filtros
-
-        </button>
-
-      </div>
-
-
-      <!-- ==========================================
            PORTADA PRINCIPAL
       =========================================== -->
 
-      @if (mostrarPortada() && productos().length) {
+    @if (mostrarPortada() && productos().length) {
 
 
-        <!-- 01 / PRODUCTOS DESTACADOS -->
+    <!-- 01 / PRODUCTOS DESTACADOS -->
 
-        @if (destacados().length) {
+    @if (destacados().length) {
 
-          <div class="section-heading">
+    <div class="section-heading">
 
-            <h2>Productos destacados</h2>
+      <h2>Productos destacados</h2>
 
-            <button
-              type="button"
-              (click)="abrirVista('destacados')">
+      <button type="button" (click)="abrirVista('destacados')">
 
-              Ver todos <span>›</span>
+        Ver todos <span>›</span>
 
-            </button>
+      </button>
 
-          </div>
+    </div>
 
-          <app-product-carousel
-            [productos]="destacados()"
-            [rate]="rate()">
-          </app-product-carousel>
+    <app-product-carousel [productos]="destacados()" [rate]="rate()">
+    </app-product-carousel>
 
-        }
+    }
 
 
-        <!-- 02 / NUEVOS PRODUCTOS -->
+    <!-- 02 / NUEVOS PRODUCTOS -->
 
-        @if (recientes().length) {
+    @if (recientes().length) {
 
-          <div class="section-heading">
+    <div class="section-heading">
 
-            <h2>Nuevos productos</h2>
+      <h2>Nuevos productos</h2>
 
-            <button
-              type="button"
-              (click)="abrirVista('recientes')">
+      <button type="button" (click)="abrirVista('recientes')">
 
-              Ver todos <span>›</span>
+        Ver todos <span>›</span>
 
-            </button>
+      </button>
 
-          </div>
+    </div>
 
-          <app-product-carousel
-            [productos]="recientes()"
-            [rate]="rate()">
-          </app-product-carousel>
+    <app-product-carousel [productos]="recientes()" [rate]="rate()">
+    </app-product-carousel>
 
-        }
+    }
 
 
-        <!-- 03 / OFERTAS Y DESCUENTOS -->
+    <!-- 03 / OFERTAS Y DESCUENTOS -->
 
-        @if (ofertas().length) {
+    @if (ofertas().length) {
 
-          <div class="section-heading">
+    <div class="section-heading">
 
-            <h2>Ofertas y descuentos</h2>
+      <h2>Ofertas y descuentos</h2>
 
-            <button
-              type="button"
-              (click)="abrirVista('ofertas')">
+      <button type="button" (click)="abrirVista('ofertas')">
 
-              Ver ofertas <span>›</span>
+        Ver ofertas <span>›</span>
 
-            </button>
+      </button>
 
-          </div>
+    </div>
 
-          <app-product-carousel
-            [productos]="ofertas()"
-            [rate]="rate()">
-          </app-product-carousel>
+    <app-product-carousel [productos]="ofertas()" [rate]="rate()">
+    </app-product-carousel>
 
-        }
+    }
 
 
-        <!-- 04 / TODOS LOS PRODUCTOS -->
+    <!-- 04 / TODOS LOS PRODUCTOS -->
 
-        @if (todosActivos().length) {
+    @if (todosActivos().length) {
 
-          <div class="section-heading">
+    <div class="section-heading">
 
-            <h2>Todos los productos</h2>
+      <h2>Todos los productos</h2>
 
-            <button
-              type="button"
-              (click)="abrirVista('todos')">
+      <button type="button" (click)="abrirVista('todos')">
 
-              Ver catálogo <span>›</span>
+        Ver catálogo <span>›</span>
 
-            </button>
+      </button>
 
-          </div>
+    </div>
 
-          <app-product-carousel
-            [productos]="todosActivos()"
-            [rate]="rate()">
-          </app-product-carousel>
+    <app-product-carousel [productos]="todosActivos()" [rate]="rate()">
+    </app-product-carousel>
 
-        }
+    }
 
 
-        <!-- EXPLORAR CATÁLOGO -->
+    <!-- EXPLORAR CATÁLOGO -->
 
-        <div class="all-products-action">
+    <div class="all-products-action">
 
-          <button
-            class="btn-primary"
-            type="button"
-            (click)="abrirVista('todos')">
+      <button class="btn-primary" type="button" (click)="abrirVista('todos')">
 
-            Explorar catálogo completo →
+        Explorar catálogo completo →
 
-          </button>
+      </button>
 
-        </div>
+    </div>
 
 
-      } @else {
+    } @else {
 
 
-        <!-- ==========================================
+    <!-- ==========================================
              RESULTADOS Y VISTAS INDIVIDUALES
         =========================================== -->
 
-        <div class="section-heading results-heading">
+    <div class="section-heading results-heading">
 
-          <h2>
+      <h2>
 
-            {{
-              vista() === 'destacados'
-                ? 'Productos destacados'
-                : vista() === 'ofertas'
-                  ? 'Ofertas y descuentos'
-                  : vista() === 'recientes'
-                    ? 'Nuevos productos'
-                    : categoria() || 'Catálogo de productos'
-            }}
+        {{
+        vista() === 'destacados'
+        ? 'Productos destacados'
+        : vista() === 'ofertas'
+        ? 'Ofertas y descuentos'
+        : vista() === 'recientes'
+        ? 'Nuevos productos'
+        : categoria() || 'Catálogo de productos'
+        }}
 
-          </h2>
-
-
-          <button
-            type="button"
-            (click)="abrirVista('inicio')">
-
-            Volver al inicio
-
-          </button>
-
-        </div>
+      </h2>
 
 
-        <!-- CARRUSEL DE RESULTADOS -->
+      <button type="button" (click)="abrirVista('inicio')">
 
-        @if (filtrados().length) {
+        Volver al inicio
 
-          @for (contexto of [vista()]; track contexto) {
+      </button>
 
-            <app-product-carousel
-              [productos]="filtrados()"
-              [rate]="rate()">
-            </app-product-carousel>
-
-          }
-
-        } @else {
+    </div>
 
 
-          <!-- SIN RESULTADOS -->
+    <!-- CARRUSEL DE RESULTADOS -->
 
-          <div class="empty-state">
+    @if (filtrados().length) {
 
-            <h2>No encontramos productos</h2>
+    @for (contexto of [vista()]; track contexto) {
 
-            <p>
-              Cambia los filtros o utiliza otra palabra de búsqueda.
-            </p>
+    <app-product-carousel [productos]="filtrados()" [rate]="rate()">
+    </app-product-carousel>
 
-            <button
-              class="btn-primary"
-              type="button"
-              (click)="abrirVista('todos')">
+    }
 
-              Ver todos los productos
+    } @else {
 
-            </button>
 
-          </div>
+    <!-- SIN RESULTADOS -->
 
-        }
+    <div class="empty-state">
 
-      }
+      <h2>No encontramos productos</h2>
 
-    </section>
+      <p>
+        Cambia los filtros o utiliza otra palabra de búsqueda.
+      </p>
+
+      <button class="btn-primary" type="button" (click)="abrirVista('todos')">
+
+        Ver todos los productos
+
+      </button>
+
+    </div>
+
+    }
+
+    }
+
+  </section>
 
   }
 

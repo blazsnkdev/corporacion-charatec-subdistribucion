@@ -656,6 +656,80 @@ export class ProductosService {
     return Number(data);
 
   }
+  async listarCatalogoPublico(): Promise<Product[]> {
+
+  const { data, error } = await this.db
+    .from('catalogo_publico')
+    .select(`
+      id,
+      name,
+      part_number,
+      model,
+      brand,
+      category,
+      image,
+      active,
+      offer,
+      tags,
+      created_at
+    `)
+    .order('id');
+
+  if (error) throw error;
+
+  return Promise.all(
+
+    (data ?? []).map(p =>
+      this.adaptarProductoPublico(p)
+    )
+
+  );
+
+}
+
+async obtenerDetallePublico(id: number): Promise<Product> {
+
+  const { data, error } = await this.db
+    .from('catalogo_publico')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  if (error) throw error;
+
+  return this.adaptarProductoPublico(data);
+
+}
+
+private async adaptarProductoPublico(
+  producto: Omit<
+    Product,
+    'price' |
+    'stock' |
+    'currency' |
+    'reference_price' |
+    'specs'
+  > & { specs?: string }
+): Promise<Product> {
+
+  return {
+
+    ...producto,
+
+    publico: true,
+
+    specs: producto.specs ?? '',
+
+    price: 0,
+    stock: 0,
+    currency: 'USD',
+    reference_price: null,
+
+    photo: await this.obtenerImagen(producto.image)
+
+  };
+
+}
 
 
 }

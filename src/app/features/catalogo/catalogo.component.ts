@@ -4,7 +4,9 @@ import {
   OnDestroy,
   inject,
   signal,
-  computed
+  computed,
+  effect,
+  untracked
 } from '@angular/core';
 import {
   ProductCarouselComponent
@@ -42,10 +44,6 @@ import {
 } from '../../core/models/product.model';
 
 import {
-  ProductCardComponent
-} from '../../shared/component/product-card/product-card.component';
-
-import {
   FeaturedCarouselComponent
 } from '../../shared/component/featured-carousel/featured-carousel.component';
 
@@ -56,14 +54,13 @@ import {
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-imports: [
-  CommonModule,
-  FormsModule,
-  ProductCardComponent,
-  FeaturedCarouselComponent,
-  ProductCarouselComponent,
-  BrandsCarouselComponent
-],
+  imports: [
+    CommonModule,
+    FormsModule,
+    FeaturedCarouselComponent,
+    ProductCarouselComponent,
+    BrandsCarouselComponent
+  ],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css'
 })
@@ -118,7 +115,27 @@ readonly recientes = computed(() =>
     )
 
 );
+readonly puedeVerPrecios = this.authService.puedeVerPrecios;
 
+private cargaVersion = 0;
+
+constructor() {
+
+  effect(() => {
+
+    if (!this.authService.ready()) return;
+
+    const accesoPrivado = this.puedeVerPrecios();
+
+    untracked(() => {
+
+      void this.cargarCatalogo(accesoPrivado);
+
+    });
+
+  });
+
+}
 abrirVista(
   vista:
     'inicio' |
@@ -186,14 +203,14 @@ readonly ofertas = computed(() =>
 
 );
 
-
 esOferta(p: Product): boolean {
 
-  return p.reference_price !== null &&
+  return this.puedeVerPrecios() &&
+    !p.publico &&
+    p.reference_price !== null &&
     p.reference_price > p.price;
 
 }
-
 
 // ==========================================
 // TODOS LOS PRODUCTOS PUBLICADOS
@@ -273,7 +290,8 @@ readonly destacados = computed(() =>
 
     const orden = this.orden();
 
-    const stock = this.soloStock();
+    const stock =
+  this.puedeVerPrecios() && this.soloStock();
 
     const rate = this.rate();
 
@@ -444,46 +462,41 @@ if (this.vista() === 'recientes') {
   // INICIALIZACION
   // ==========================================
 
-  async ngOnInit(): Promise<void> {
+async ngOnInit(): Promise<void> {
 
-    await this.cargarCatalogo();
+  try {
+
+    await this.authService.inicializar();
+
+  } catch {
+
+    await this.cargarCatalogo(false);
 
   }
 
+}
 
   // ==========================================
   // CARGAR CATALOGO
   // ==========================================
+async cargarCatalogo(
+  accesoPrivado = this.puedeVerPrecios()
+): Promise<void> {
 
-  async cargarCatalogo(): Promise<void> {
+  const version = ++this.cargaVersion;
 
-    this.cargando.set(true);
-    this.error.set('');
+  this.cargando.set(true);
+  this.error.set('');
+  this.productos.set([]);
+  this.rate.set(0);
 
-    this.productos.set([]);
-    this.rate.set(0);
+  try {
 
-    try {
+    let productos: Product[];
 
-      await this.authService.refresh();
+    if (accesoPrivado) {
 
-      if (!this.authService.autenticado()) {
-
-        await this.router.navigate(['/login']);
-
-        return;
-
-      }
-
-      if (!this.authService.allowed()) {
-
-        await this.router.navigate(['/pendiente']);
-
-        return;
-
-      }
-
-      const [productos, rate] = await Promise.all([
+      const resultado = await Promise.all([
 
         this.productosService.listarCatalogo(),
 
@@ -491,37 +504,75 @@ if (this.vista() === 'recientes') {
 
       ]);
 
+      if (
+        version !== this.cargaVersion ||
+        !this.puedeVerPrecios()
+      ) return;
+
+      productos = resultado[0];
+
+      const rate = resultado[1];
+
       if (!Number.isFinite(rate) || rate <= 0) {
 
-        throw new Error(
-          'No hay un tipo de cambio válido.'
-        );
+        throw new Error('Tipo de cambio inválido.');
 
       }
 
       this.rate.set(rate);
 
-      this.productos.set(
-        productos.filter(p => p.active)
-      );
-      this.portada.categoriasMenu.set(
-  this.categorias().filter(Boolean)
-);
+    } else {
 
-this.portada.marcasMenu.set(
-  this.marcas().filter(Boolean)
-);
+      // LIMPIAR FILTROS EXCLUSIVOS DE DISTRIBUIDORES
 
-      this.pagina.set(1);
+      this.soloStock.set(false);
 
-    } catch (error) {
+      if (
+        ['price-asc', 'price-desc', 'stock']
+          .includes(this.orden())
+      ) {
 
-      this.error.set(
-        (error as { message?: string })?.message ||
-        'No se pudo cargar el catálogo.'
-      );
+        this.orden.set('recent');
 
-    } finally {
+      }
+
+      if (this.vista() === 'ofertas') {
+        this.vista.set('inicio');
+      }
+
+      productos =
+        await this.productosService.listarCatalogoPublico();
+
+    }
+
+    if (version !== this.cargaVersion) return;
+
+    this.productos.set(
+      productos.filter(p => p.active)
+    );
+
+    this.portada.categoriasMenu.set(
+      this.categorias().filter(Boolean)
+    );
+
+    this.portada.marcasMenu.set(
+      this.marcas().filter(Boolean)
+    );
+
+    this.pagina.set(1);
+
+  } catch (error) {
+
+    if (version !== this.cargaVersion) return;
+
+    this.error.set(
+      (error as { message?: string })?.message ||
+      'No se pudo cargar el catálogo.'
+    );
+
+  } finally {
+
+    if (version === this.cargaVersion) {
 
       this.cargando.set(false);
 
@@ -529,6 +580,7 @@ this.portada.marcasMenu.set(
 
   }
 
+}
 
   // ==========================================
   // SELECCIONAR CATEGORIA

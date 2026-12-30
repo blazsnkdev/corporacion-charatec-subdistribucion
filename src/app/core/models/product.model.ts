@@ -41,6 +41,7 @@ export interface Product {
   updated_at?: string | null;
 
   catalog_updated_at?: string | null;
+  publico?: boolean;
 
 }
 
@@ -75,7 +76,8 @@ export function createEmptyProduct(): Product {
 
     reference_price: null,
 
-    tags: []
+    tags: [],
+    
 
   };
 

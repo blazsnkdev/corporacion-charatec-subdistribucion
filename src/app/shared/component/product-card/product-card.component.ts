@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
   Component,
   input,
@@ -31,7 +32,7 @@ import {
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './product-card.component.html',
   styleUrl: './product-card.component.css'
 })
@@ -166,5 +167,12 @@ readonly tipoProducto = computed(() => {
     imagen.style.display = 'none';
 
   }
+  readonly puedeVerPrecios = computed(() =>
+
+  this.authService.puedeVerPrecios() &&
+  !this.product().publico &&
+  this.rate() > 0
+
+);
 
 }

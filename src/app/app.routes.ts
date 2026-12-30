@@ -4,10 +4,6 @@ import {
   MainLayoutComponent
 } from './layout/main-layout/main-layout.component';
 
-// ==========================================
-// GUARDS
-// ==========================================
-
 import { homeGuard } from './core/guards/home.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { adminGuard } from './core/guards/admin.guard';
@@ -26,17 +22,11 @@ export const routes: Routes = [
       // ====================================
       // INICIO
       // ====================================
-
-      {
-        path: '',
-        pathMatch: 'full',
-        canActivate: [homeGuard],
-
-        loadComponent: () =>
-          import(
-            './shared/component/home-redirect/home-redirect.component'
-          ).then(m => m.HomeRedirectComponent)
-      },
+{
+  path: '',
+  pathMatch: 'full',
+  redirectTo: 'catalogo'
+},
 
       // ====================================
       // AUTENTICACION
@@ -81,17 +71,14 @@ export const routes: Routes = [
       // ====================================
       // CATALOGO MAYORISTA
       // ====================================
+{
+  path: 'catalogo',
 
-      {
-        path: 'catalogo',
-
-        canActivate: [distributorGuard],
-
-        loadComponent: () =>
-          import(
-            './features/catalogo/catalogo.component'
-          ).then(m => m.CatalogoComponent)
-      },
+  loadComponent: () =>
+    import(
+      './features/catalogo/catalogo.component'
+    ).then(m => m.CatalogoComponent)
+},
 
       // ====================================
       // ADMINISTRACION

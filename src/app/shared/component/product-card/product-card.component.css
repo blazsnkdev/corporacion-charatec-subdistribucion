@@ -344,3 +344,61 @@
   }
 
 }
+/* ACCESO AL DETALLE */
+
+.product-image {
+  cursor: pointer;
+}
+
+.product-detail-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color .2s;
+}
+
+.product-detail-link:hover {
+  color: #003bff;
+}
+
+/* PRECIO BLOQUEADO PARA VISITANTES */
+
+.public-price-section {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.login-price-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+
+  border: 1px solid #003bff;
+  border-radius: 5px;
+
+  background: #ffffff;
+  color: #003bff;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+
+  transition: .2s ease;
+}
+
+.login-price-button svg {
+  flex-shrink: 0;
+}
+
+.login-price-button:hover {
+  background: #003bff;
+  color: #ffffff;
+}

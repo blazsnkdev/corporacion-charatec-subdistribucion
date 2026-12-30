@@ -204,7 +204,15 @@ export class AuthService {
     )
 
   );
+readonly puedeVerPrecios = computed(() =>
 
+  this.ready() &&
+  this.autenticado() &&
+  this.allowed() &&
+  !this.bloqueado() &&
+  !this.sinPerfil()
+
+);
 
   // Acceso a participaciones de sorteos.
 
@@ -330,11 +338,9 @@ export class AuthService {
 
   readonly rutaInicio = computed(() => {
 
-    if (!this.autenticado()) {
-
-      return '/login';
-
-    }
+if (!this.autenticado()) {
+  return '/catalogo';
+}
 
     if (this.admin()) {
 

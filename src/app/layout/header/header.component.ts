@@ -67,40 +67,40 @@ interface NavItem {
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
-private readonly configuracionService = inject(ConfiguracionService);
+  private readonly configuracionService = inject(ConfiguracionService);
 
-readonly tipoCambio = this.configuracionService.tipoCambio;
-readonly headerB2B = computed(() =>
-  this.authService.ready() &&
-  this.authService.autenticado() &&
-  !this.authService.bloqueado() &&
-  !this.authService.sinPerfil() &&
-  this.authService.allowed()
-);
+  readonly tipoCambio = this.configuracionService.tipoCambio;
+  readonly headerB2B = computed(() =>
+    this.authService.ready() &&
+    this.authService.autenticado() &&
+    !this.authService.bloqueado() &&
+    !this.authService.sinPerfil() &&
+    this.authService.allowed()
+  );
   readonly authService = inject(AuthService);
   readonly portada = inject(CatalogoPortadaService);
   readonly esPortada = computed(() => this.rutaActual().split(/[?#]/)[0] === '/catalogo');
 
-async irAResultados(event: Event): Promise<void> {
+  async irAResultados(event: Event): Promise<void> {
 
-  event.preventDefault();
+    event.preventDefault();
 
-  if (!this.headerB2B()) return;
 
-  if (!this.esPortada()) {
-    this.cerrarMenu();
-    await this.router.navigate(['/catalogo']);
-    return;
+
+    if (!this.esPortada()) {
+      this.cerrarMenu();
+      await this.router.navigate(['/catalogo']);
+      return;
+    }
+
+    document
+      .getElementById('catalogo-productos')
+      ?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+
   }
-
-  document
-    .getElementById('catalogo-productos')
-    ?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-
-}
 
 
   private readonly router = inject(Router);
@@ -126,27 +126,27 @@ async irAResultados(event: Event): Promise<void> {
 
   readonly rutaActual = signal(this.router.url);
 
-constructor() {
+  constructor() {
 
-  effect(() => {
-    if (this.headerB2B()) {
-      void this.configuracionService
-        .obtenerTipoCambio()
-        .catch(console.error);
-    }
-  });
-
-  this.router.events
-    .pipe(
-      filter(evento => evento instanceof NavigationEnd),
-      takeUntilDestroyed(this.destroyRef)
-    )
-    .subscribe(evento => {
-      this.rutaActual.set(evento.urlAfterRedirects);
-      this.cerrarMenu();
+    effect(() => {
+      if (this.headerB2B()) {
+        void this.configuracionService
+          .obtenerTipoCambio()
+          .catch(console.error);
+      }
     });
 
-}
+    this.router.events
+      .pipe(
+        filter(evento => evento instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(evento => {
+        this.rutaActual.set(evento.urlAfterRedirects);
+        this.cerrarMenu();
+      });
+
+  }
 
 
   readonly rutaLogo = computed(() =>
@@ -155,35 +155,35 @@ constructor() {
 
   );
 
-abrirCatalogoDesdeMenu(
-  categoria = '',
-  marca = '',
-  vista: 'todos' | 'ofertas' | 'recientes' | 'destacados' = 'todos'
-): void {
+  abrirCatalogoDesdeMenu(
+    categoria = '',
+    marca = '',
+    vista: 'todos' | 'ofertas' | 'recientes' | 'destacados' = 'todos'
+  ): void {
 
-  this.portada.busqueda.set('');
-  this.portada.soloStock.set(false);
+    this.portada.busqueda.set('');
+    this.portada.soloStock.set(false);
 
-  this.portada.categoria.set(categoria);
-  this.portada.marca.set(marca);
-  this.portada.vistaCatalogo.set(vista);
+    this.portada.categoria.set(categoria);
+    this.portada.marca.set(marca);
+    this.portada.vistaCatalogo.set(vista);
 
-  this.portada.pagina.set(1);
+    this.portada.pagina.set(1);
 
-  this.cerrarMenu();
+    this.cerrarMenu();
 
-  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
 
-    document
-      .getElementById('catalogo-productos')
-      ?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      document
+        .getElementById('catalogo-productos')
+        ?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
 
-  });
+    });
 
-}
+  }
   // ==========================================
   // SUBTITULO SEGUN TIPO DE CUENTA
   // ==========================================
@@ -242,18 +242,42 @@ abrirCatalogoDesdeMenu(
     if (!auth.ready()) {
       return [];
     }
-
     // USUARIO SIN SESION
+
     if (!auth.autenticado()) {
+
       return [
         {
-          id: 'login',
-          label: 'Iniciar sesión',
-          route: '/login',
-          icon: 'login',
-          exact: true
+          id: 'catalogo',
+          label: 'Catálogo',
+          icon: 'package',
+          children: [
+            {
+              label: 'Ver catálogo',
+              route: '/catalogo',
+              icon: 'grid'
+            }
+          ]
+        },
+        {
+          id: 'manuales',
+          label: 'Manuales',
+          placeholder: true,
+          showArrow: true
+        },
+        {
+          id: 'servicio-tecnico',
+          label: 'Servicio técnico',
+          placeholder: true
+        },
+        {
+          id: 'nosotros',
+          label: 'Nosotros',
+          placeholder: true,
+          showArrow: true
         }
       ];
+
     }
     // CUENTAS BLOQUEADAS O SIN PERFIL
     if (auth.bloqueado() || auth.sinPerfil()) {
@@ -298,60 +322,60 @@ abrirCatalogoDesdeMenu(
         }
       ];
     }
-// CLIENTE EMPRESA
+    // CLIENTE EMPRESA
 
-if (auth.distributor()) {
+    if (auth.distributor()) {
 
-  if (auth.allowed()) {
+      if (auth.allowed()) {
 
-    return [
-      {
-        id: 'catalogo',
-        label: 'Catálogo',
-        icon: 'package',
-        children: [
+        return [
           {
-            label: 'Ver catálogo',
-            route: '/catalogo',
-            icon: 'grid'
+            id: 'catalogo',
+            label: 'Catálogo',
+            icon: 'package',
+            children: [
+              {
+                label: 'Ver catálogo',
+                route: '/catalogo',
+                icon: 'grid'
+              }
+            ]
+          },
+          {
+            id: 'manuales',
+            label: 'Manuales',
+            placeholder: true,
+            showArrow: true
+          },
+          {
+            id: 'servicio-tecnico',
+            label: 'Servicio técnico',
+            placeholder: true
+          },
+          {
+            id: 'nosotros',
+            label: 'Nosotros',
+            placeholder: true,
+            showArrow: true
           }
-        ]
-      },
-      {
-        id: 'manuales',
-        label: 'Manuales',
-        placeholder: true,
-        showArrow: true
-      },
-      {
-        id: 'servicio-tecnico',
-        label: 'Servicio técnico',
-        placeholder: true
-      },
-      {
-        id: 'nosotros',
-        label: 'Nosotros',
-        placeholder: true,
-        showArrow: true
+        ];
+
       }
-    ];
 
-  }
+      if (auth.pendiente()) {
 
-  if (auth.pendiente()) {
+        return [
+          {
+            id: 'estado-cuenta',
+            label: 'Estado de mi cuenta',
+            route: '/pendiente',
+            icon: 'user'
+          }
+        ];
 
-    return [
-      {
-        id: 'estado-cuenta',
-        label: 'Estado de mi cuenta',
-        route: '/pendiente',
-        icon: 'user'
       }
-    ];
 
-  }
-
-}
+    }
 
     // Los clientes particulares ya no tienen opciones de sorteos.
     return [];
@@ -539,7 +563,13 @@ if (auth.distributor()) {
   // ==========================================
   // CERRAR SESION
   // ==========================================
-
+  readonly headerPublico = computed(() =>
+    this.authService.ready() &&
+    (
+      !this.authService.autenticado() ||
+      this.headerB2B()
+    )
+  );
   async cerrarSesion(): Promise<void> {
 
     if (this.cerrandoSesion()) {
@@ -579,13 +609,10 @@ if (auth.distributor()) {
       this.cerrarMenu();
 
       await this.router.navigate(
-
-        ['/login'],
-
+        ['/catalogo'],
         {
           replaceUrl: true
         }
-
       );
 
     } catch (error) {

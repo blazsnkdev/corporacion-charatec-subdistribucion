@@ -65,24 +65,41 @@
 
       </a>
 
-      @if (headerB2B()) {
+      @if (headerPublico()) {
+
       <form class="catalog-search" (submit)="irAResultados($event)" role="search">
+
         <input #search type="search" aria-label="Buscar en el catálogo"
           placeholder="Buscar producto, marca, modelo, PN..." [value]="portada.busqueda()"
           (input)="portada.buscar(search.value)" />
+
+        @if (authService.puedeVerPrecios()) {
+
         <label class="header-stock">
+
           <input #inStock type="checkbox" [checked]="portada.soloStock()"
-            (change)="portada.filtrarStock(inStock.checked)" /> Con stock
+            (change)="portada.filtrarStock(inStock.checked)" />
+
+          Con stock
+
         </label>
+
+        }
+
         <button type="submit" aria-label="Ir a resultados" title="Ir a resultados">
+
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m16 16 5 5" />
-          </svg>
-        </button>
-      </form>
-      }
 
+          </svg>
+
+        </button>
+
+      </form>
+
+      }
       <!-- ==================================
            NAVEGACION CENTRAL
       =================================== -->
@@ -98,11 +115,10 @@
           <!-- ==================================
                  MENU CON SUBMENU
             =================================== -->
-
           @if (
           item.id === 'catalogo' &&
-          authService.distributor() &&
-          headerB2B() &&
+          headerPublico() &&
+          !authService.admin() &&
           esPortada()
           ) {
 
@@ -182,11 +198,15 @@
 
               </button>
 
+              @if (authService.puedeVerPrecios()) {
+
               <button type="button" (click)="abrirCatalogoDesdeMenu('', '', 'ofertas')">
 
                 Ofertas y descuentos
 
               </button>
+
+              }
 
               <button type="button" (click)="abrirCatalogoDesdeMenu('', '', 'destacados')">
 
