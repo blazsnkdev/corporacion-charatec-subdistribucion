@@ -71,13 +71,21 @@ export const routes: Routes = [
       // ====================================
       // CATALOGO MAYORISTA
       // ====================================
-{
-  path: 'catalogo',
+      {
+        path: 'catalogo',
+
+        loadComponent: () =>
+          import(
+            './features/catalogo/catalogo.component'
+          ).then(m => m.CatalogoComponent)
+      },
+      {
+  path: 'producto/:id',
 
   loadComponent: () =>
     import(
-      './features/catalogo/catalogo.component'
-    ).then(m => m.CatalogoComponent)
+      './features/catalogo/product-detail/product-detail.component'
+    ).then(m => m.ProductDetailComponent)
 },
 
       // ====================================
@@ -176,15 +184,6 @@ export const routes: Routes = [
             pathMatch: 'full'
           },
 
-          // ====================================
-          // CLIENTES PARTICULARES EXISTENTES
-          // ====================================
-
-          
-
-          // ====================================
-          // SORTEOS
-          // ====================================
 
           {
             path: 'sorteos',

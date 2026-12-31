@@ -4,8 +4,6 @@
   width: 100%;
 }
 
-/* FILTROS */
-
 .carousel-filters {
   display: flex;
   gap: 8px;
@@ -52,10 +50,17 @@
   display: flex;
   align-items: stretch;
   gap: 18px;
+
   overflow-x: auto;
   padding: 5px 0 12px;
+
   scrollbar-width: none;
-  scroll-snap-type: x mandatory;
+
+  scroll-snap-type: x proximity;
+  scroll-behavior: auto;
+
+  overscroll-behavior-x: contain;
+
   cursor: grab;
   user-select: none;
 }
@@ -69,9 +74,7 @@
   scroll-snap-type: none;
 }
 
-/* CUATRO PRODUCTOS VISIBLES */
-
-.products-track > app-product-card {
+.products-track>app-product-card {
   flex: 0 0 calc((100% - 54px) / 4);
   min-width: 0;
   height: auto;
@@ -115,7 +118,7 @@
 
 @media (max-width: 1150px) {
 
-  .products-track > app-product-card {
+  .products-track>app-product-card {
     flex-basis: calc((100% - 36px) / 3);
   }
 
@@ -123,7 +126,7 @@
 
 @media (max-width: 850px) {
 
-  .products-track > app-product-card {
+  .products-track>app-product-card {
     flex-basis: calc((100% - 18px) / 2);
   }
 
@@ -135,7 +138,7 @@
     gap: 12px;
   }
 
-  .products-track > app-product-card {
+  .products-track>app-product-card {
     flex-basis: 85%;
   }
 

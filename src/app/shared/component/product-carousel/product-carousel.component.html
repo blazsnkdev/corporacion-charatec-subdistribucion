@@ -46,20 +46,22 @@
     </button>
 
 
-    <div
-      #track
-      class="products-track"
-      tabindex="0"
-      aria-label="Listado horizontal de productos"
-      [class.dragging]="dragging()"
-      (pointerdown)="iniciarArrastre($event, track)"
-      (pointermove)="arrastrar($event, track)"
-      (pointerup)="finalizarArrastre()"
-      (pointercancel)="finalizarArrastre()"
-      (pointerleave)="salirArrastre()"
-      (lostpointercapture)="finalizarArrastre()"
-      (dragstart)="$event.preventDefault()"
-      (click)="controlarClick($event)">
+<div
+  #track
+  class="products-track"
+  tabindex="0"
+  aria-label="Listado horizontal de productos"
+  [class.dragging]="dragging()"
+  (pointerdown)="iniciarArrastre($event, track)"
+  (pointermove)="arrastrar($event, track)"
+  (pointerup)="finalizarArrastre($event, track)"
+  (pointercancel)="finalizarArrastre($event, track)"
+  (pointerleave)="salirArrastre(track)"
+  (lostpointercapture)="finalizarArrastre($event, track)"
+  (wheel)="interrumpirScroll(track)"
+  (keydown)="interrumpirScroll(track)"
+  (dragstart)="$event.preventDefault()"
+  (click)="controlarClick($event)">
 
       @for (p of filtrados(); track p.id) {
 

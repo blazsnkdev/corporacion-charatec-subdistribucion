@@ -100,21 +100,17 @@ readonly vista = this.portada.vistaCatalogo;
     this.vista() === 'inicio' && !this.busqueda().trim() && !this.categoria() &&
     !this.marca() && !this.soloStock() && this.orden() === 'recent'
   );
+readonly portadaRecientes = computed(() => {
 
-readonly recientes = computed(() =>
+  const utilizados = new Set(
+    this.portadaDestacados().map(p => p.id)
+  );
 
-  this.productos()
+  return this.recientes().filter(
+    p => !utilizados.has(p.id)
+  );
 
-    .filter(p =>
-      p.active &&
-      esProductoNuevo(p)
-    )
-
-    .sort((a, b) =>
-      fechaCatalogo(b) - fechaCatalogo(a)
-    )
-
-);
+});
 readonly puedeVerPrecios = this.authService.puedeVerPrecios;
 
 private cargaVersion = 0;
@@ -172,23 +168,28 @@ ngOnDestroy(): void {
   this.vista.set('inicio');
 }
 
-
-  // ==========================================
-  // NORMALIZAR TEXTO PARA EL BUSCADOR
-  // ==========================================
+readonly portadaDestacados = computed(() =>
+  this.destacados()
+);
 // ==========================================
-// OFERTAS REALES
+// CLASIFICACION ORIGINAL DE PRODUCTOS
 // ==========================================
 
-readonly ofertas = computed(() =>
-
+readonly recientes = computed<Product[]>(() =>
   this.productos()
+    .filter(p => p.active && esProductoNuevo(p))
+    .sort((a, b) => fechaCatalogo(b) - fechaCatalogo(a))
+);
 
-    .filter(p =>
-      p.active &&
-      this.esOferta(p)
-    )
+readonly destacados = computed<Product[]>(() =>
+  this.productos()
+    .filter(p => p.active && p.offer)
+    .sort((a, b) => b.id - a.id)
+);
 
+readonly ofertas = computed<Product[]>(() =>
+  this.productos()
+    .filter(p => p.active && this.esOferta(p))
     .sort((a, b) => {
 
       const descuentoA =
@@ -200,9 +201,7 @@ readonly ofertas = computed(() =>
       return descuentoB - descuentoA;
 
     })
-
 );
-
 esOferta(p: Product): boolean {
 
   return this.puedeVerPrecios() &&
@@ -259,19 +258,18 @@ readonly todosActivos = computed(() =>
   );
 
 
-  // ==========================================
-  // PRODUCTOS DESTACADOS
-  // ==========================================
-readonly destacados = computed(() =>
+readonly portadaOfertas = computed(() => {
 
-  this.productos()
+  const utilizados = new Set([
+    ...this.portadaDestacados().map(p => p.id),
+    ...this.portadaRecientes().map(p => p.id)
+  ]);
 
-    .filter(p => p.active && p.offer)
+  return this.ofertas().filter(
+    p => !utilizados.has(p.id)
+  );
 
-    .sort((a, b) => b.id - a.id)
-
-);
-
+});
   // ==========================================
   // BUSCADOR INTELIGENTE Y FILTROS
   // ==========================================

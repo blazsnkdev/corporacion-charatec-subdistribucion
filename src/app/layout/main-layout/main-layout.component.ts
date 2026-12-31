@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-
 import { HeaderComponent } from '../header/header.component';
 import { FooterComponent } from '../footer/footer.component';
-
 import {
   WhatsappChatComponent
 } from '../../shared/component/whatsapp-chat/whatsapp-chat.component';

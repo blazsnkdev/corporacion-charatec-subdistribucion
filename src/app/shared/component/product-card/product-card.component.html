@@ -2,7 +2,7 @@
 
   <!-- IMAGEN DEL PRODUCTO -->
 
-<div class="product-image">
+<a class="product-image" [routerLink]="['/producto', product().id]">
 
     @if (puedeVerPrecios() && descuento() > 0) {
 
@@ -35,7 +35,7 @@
 
     }
 
-  </div>
+  </a>
 
   <div class="product-content">
 
@@ -79,7 +79,13 @@
   class="product-name"
   [title]="nombreVisible()">
 
-  {{ nombreVisible() }}
+  <a
+    class="product-detail-link"
+    [routerLink]="['/producto', product().id]">
+
+    {{ nombreVisible() }}
+
+  </a>
 
 </h2>
 

@@ -280,7 +280,7 @@
 
     <!-- 01 / PRODUCTOS DESTACADOS -->
 
-    @if (destacados().length) {
+    @if (portadaDestacados().length) {
 
     <div class="section-heading">
 
@@ -294,7 +294,7 @@
 
     </div>
 
-    <app-product-carousel [productos]="destacados()" [rate]="rate()">
+    <app-product-carousel [productos]="portadaDestacados()" [rate]="rate()">
     </app-product-carousel>
 
     }
@@ -302,7 +302,7 @@
 
     <!-- 02 / NUEVOS PRODUCTOS -->
 
-    @if (recientes().length) {
+    @if (portadaRecientes().length) {
 
     <div class="section-heading">
 
@@ -316,7 +316,7 @@
 
     </div>
 
-    <app-product-carousel [productos]="recientes()" [rate]="rate()">
+    <app-product-carousel [productos]="portadaRecientes()" [rate]="rate()">
     </app-product-carousel>
 
     }
@@ -324,7 +324,7 @@
 
     <!-- 03 / OFERTAS Y DESCUENTOS -->
 
-    @if (ofertas().length) {
+    @if (portadaOfertas().length) {
 
     <div class="section-heading">
 
@@ -338,7 +338,7 @@
 
     </div>
 
-    <app-product-carousel [productos]="ofertas()" [rate]="rate()">
+    <app-product-carousel [productos]="portadaOfertas()" [rate]="rate()">
     </app-product-carousel>
 
     }

@@ -1,0 +1,503 @@
+<main class="detail-container">
+
+  @if (cargando()) {
+
+    <div class="status-message">
+
+      Cargando producto...
+
+    </div>
+
+  } @else if (error()) {
+
+    <div class="status-message">
+
+      <h2>{{ error() }}</h2>
+
+      <a routerLink="/catalogo">
+        Volver al catálogo
+      </a>
+
+    </div>
+
+  } @else if (producto(); as p) {
+
+    <!-- RUTA DE NAVEGACION -->
+
+    <nav class="breadcrumb">
+
+      <a routerLink="/catalogo">Inicio</a>
+
+      <span>›</span>
+
+      <a routerLink="/catalogo">Catálogo</a>
+
+      <span>›</span>
+
+      <span>{{ p.category }}</span>
+
+      <span>›</span>
+
+      <strong>{{ p.brand }}</strong>
+
+    </nav>
+
+
+    <!-- DETALLE PRINCIPAL -->
+
+    <section class="detail-card">
+
+      <!-- IMAGEN -->
+
+      <div class="gallery">
+
+        @if (p.photo && imagenValida()) {
+
+          <button
+            type="button"
+            class="image-preview"
+            (click)="visor.showModal()">
+
+            <img
+              [src]="p.photo"
+              [alt]="p.name"
+              (error)="imagenValida.set(false)"
+            />
+
+            <span class="zoom-label">
+
+              ⊕ Clic para ampliar
+
+            </span>
+
+          </button>
+
+        } @else {
+
+          <div class="image-preview">
+
+            <span class="no-image">
+              Sin fotografía
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+
+      <!-- INFORMACION DEL PRODUCTO -->
+
+      <div class="product-info">
+
+        <div class="product-meta">
+
+          <span class="brand-label">
+
+            {{ p.brand }}
+
+          </span>
+
+          <span class="category-label">
+
+            {{ p.category }}
+
+          </span>
+
+        </div>
+
+        <h1>{{ p.name }}</h1>
+
+
+        <!-- IDENTIFICACION -->
+
+        <div class="identification">
+
+          <span>
+
+            SKU: <strong>{{ p.id }}</strong>
+
+          </span>
+
+          @if (p.part_number) {
+
+            <span>
+
+              PN: <strong>{{ p.part_number }}</strong>
+
+            </span>
+
+          }
+
+          @if (p.model) {
+
+            <span>
+
+              Modelo: <strong>{{ p.model }}</strong>
+
+            </span>
+
+          }
+
+        </div>
+
+
+        <!-- PRECIOS PRIVADOS -->
+
+        @if (puedeVerPrecios()) {
+
+          <div class="commercial-panel">
+
+            <div
+              class="stock"
+              [class.no-stock]="p.stock <= 0">
+
+              <span class="stock-dot"></span>
+
+              {{ p.stock > 0
+                ? 'Stock: ' + p.stock +
+                  (p.stock === 1 ? ' unidad' : ' unidades')
+                : 'Sin stock disponible' }}
+
+            </div>
+
+
+            @if (descuento() > 0) {
+
+              <div class="old-price">
+
+                <del>
+
+                  US$ {{ precioAnterior() * 1.18 | number:'1.2-2' }}
+
+                </del>
+
+                <span class="discount">
+
+                  -{{ descuento() }}%
+
+                </span>
+
+              </div>
+
+            }
+
+            <small>Precio mayorista</small>
+
+            <div class="price-usd">
+
+              US$ {{ precioUSD() * 1.18 | number:'1.2-2' }}
+
+              <small>Incl. IGV</small>
+
+            </div>
+
+            <div class="price-pen">
+
+              S/ {{ precioPEN() | number:'1.2-2' }}
+
+              <small>Incl. IGV</small>
+
+            </div>
+
+            <a
+              class="whatsapp-button"
+              [href]="whatsapp()"
+              target="_blank"
+              rel="noopener noreferrer">
+
+              {{ p.stock > 0
+                ? 'Cotizar por WhatsApp'
+                : 'Consultar disponibilidad' }}
+
+            </a>
+
+          </div>
+
+        } @else if (accesoPrivado()) {
+
+          <div class="public-panel">
+
+            Tipo de cambio no disponible.
+
+          </div>
+
+        } @else {
+
+          <!-- VISITANTES -->
+
+          <div class="public-panel">
+
+            <div class="public-title">
+
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <rect x="5" y="10" width="14" height="11" rx="2"/>
+
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+              </svg>
+
+              Ingresa para ver precio y stock
+
+            </div>
+
+            <p>
+
+              Los precios mayoristas y el stock están
+              disponibles para distribuidores autorizados.
+
+            </p>
+
+            <a
+              class="login-button"
+              routerLink="/login">
+
+              Iniciar sesión
+
+            </a>
+
+          </div>
+
+        }
+
+
+        <!-- INFORMACION ADICIONAL -->
+<div class="additional-info">
+
+  <!-- GARANTIA -->
+
+  <div class="benefit-item">
+
+    <svg viewBox="0 0 24 24">
+      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+
+    <div>
+
+      <strong>Garantía oficial</strong>
+
+      <span>1 año</span>
+
+    </div>
+
+  </div>
+
+  <!-- EQUIPO NUEVO -->
+
+  <div class="benefit-item">
+
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="14" rx="2"/>
+      <path d="M3 7l3-4h12l3 4M12 3v4M9 12h6"/>
+    </svg>
+
+    <div>
+
+      <strong>Equipo nuevo</strong>
+
+      <span>Caja sellada</span>
+
+    </div>
+
+  </div>
+
+  <!-- TECLADO EN ESPAÑOL -->
+
+  @if (p.category.toUpperCase().includes('LAPTOP')) {
+
+    <div class="benefit-item">
+
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="2"/>
+        <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01
+                 M6 12h.01M10 12h.01M14 12h.01M18 12h.01
+                 M7 16h10"/>
+      </svg>
+
+      <div>
+
+        <strong>Teclado</strong>
+
+        <span>En español</span>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
+
+      </div>
+
+    </section>
+
+
+    <!-- DESCRIPCION Y ESPECIFICACIONES -->
+
+    <section class="information-card">
+
+<div class="tabs">
+
+  <button
+    type="button"
+    [class.active]="tabActiva() === 'descripcion'"
+    (click)="tabActiva.set('descripcion')">
+
+    Descripción
+
+  </button>
+
+  <button
+    type="button"
+    [class.active]="tabActiva() === 'especificaciones'"
+    (click)="tabActiva.set('especificaciones')">
+
+    Especificaciones técnicas
+
+  </button>
+
+</div>
+
+      <div class="tab-content">
+
+        @if (tabActiva() === 'descripcion') {
+
+          <h3>{{ p.name }}</h3>
+
+          <p>Marca: {{ p.brand }}</p>
+
+          <p>Categoría: {{ p.category }}</p>
+
+          @if (p.part_number) {
+
+            <p>Número de parte: {{ p.part_number }}</p>
+
+          }
+
+        } @else {
+
+          @if (especificaciones().length > 0) {
+
+            <table class="specs-table">
+
+              <tbody>
+
+                @for (
+                  spec of especificaciones();
+                  track $index
+                ) {
+
+                  <tr>
+
+                    @if (spec.nombre) {
+
+                      <th>{{ spec.nombre }}</th>
+
+                      <td>{{ spec.valor }}</td>
+
+                    } @else {
+
+                      <td colspan="2">
+
+                        {{ spec.valor }}
+
+                      </td>
+
+                    }
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          } @else {
+
+            <p class="empty-specs">
+
+              No hay especificaciones técnicas disponibles.
+
+            </p>
+
+          }
+
+        }
+
+      </div>
+
+    </section>
+
+
+    <!-- PRODUCTOS SIMILARES -->
+
+    @if (similares().length > 0) {
+
+      <section class="similar-section">
+
+        <div class="section-heading">
+
+          <h2>Productos similares</h2>
+
+          <a routerLink="/catalogo">
+
+            Ver catálogo completo →
+
+          </a>
+
+        </div>
+
+        <app-product-carousel
+          [productos]="similares()"
+          [rate]="rate()">
+        </app-product-carousel>
+
+      </section>
+
+    } @else if (errorSimilares()) {
+
+      <p>{{ errorSimilares() }}</p>
+
+    }
+
+
+    <!-- VISOR DE IMAGEN -->
+
+    <dialog
+      #visor
+      class="image-dialog"
+      (click)="
+        $event.target === visor && visor.close()
+      ">
+
+      <button
+        type="button"
+        class="close-dialog"
+        aria-label="Cerrar imagen"
+        (click)="visor.close()">
+
+        ×
+
+      </button>
+
+      <img
+        [src]="p.photo || ''"
+        [alt]="p.name"
+      />
+
+    </dialog>
+
+  }
+
+</main>

@@ -1,0 +1,558 @@
+:host {
+  display: block;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.detail-container {
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px 22px 50px;
+  color: #101827;
+}
+
+/* NAVEGACION */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.breadcrumb a {
+  color: #003bff;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* DETALLE PRINCIPAL */
+
+.detail-card {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 36px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+/* IMAGEN */
+
+.gallery {
+  min-width: 0;
+}
+
+.image-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 450px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+}
+
+button.image-preview {
+  cursor: zoom-in;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.zoom-label {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.no-image {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* INFORMACION */
+
+.product-info {
+  min-width: 0;
+}
+
+.product-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand-label {
+  padding: 6px 10px;
+  background: #edf2ff;
+  color: #003bff;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.category-label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.product-info h1 {
+  margin: 18px 0;
+  font-size: clamp(23px, 2.2vw, 32px);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.identification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.identification span {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.identification strong {
+  color: #101827;
+}
+
+/* PANEL COMERCIAL */
+
+.commercial-panel,
+.public-panel {
+  padding: 24px;
+  background: #f7f9fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.commercial-panel small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  margin-bottom: 18px;
+  border-radius: 5px;
+  background: #e6f7ed;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stock-dot {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.stock.no-stock {
+  background: #fff4df;
+  color: #b45309;
+}
+
+.old-price {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: #94a3b8;
+}
+
+.discount {
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.price-usd {
+  margin: 5px 0;
+  color: #003bff;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.price-pen {
+  color: #101827;
+  font-size: 24px;
+  font-weight: 750;
+}
+
+.whatsapp-button,
+.login-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 45px;
+  padding: 12px 22px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .2s;
+}
+
+.whatsapp-button {
+  width: 100%;
+  margin-top: 22px;
+  background: #168543;
+}
+
+.whatsapp-button:hover {
+  background: #116a35;
+}
+
+/* VISITANTES */
+
+.public-panel {
+  background: #f0f4ff;
+  border-color: #d8e2ff;
+}
+
+.public-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.public-title svg {
+  color: #003bff;
+  flex-shrink: 0;
+}
+
+.public-panel p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.login-button {
+  background: #003bff;
+}
+
+.login-button:hover {
+  background: #002dca;
+}
+
+.additional-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 22px;
+}
+
+.additional-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.additional-info small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.additional-info strong {
+  font-size: 12px;
+}
+
+/* DESCRIPCION Y ESPECIFICACIONES */
+
+.information-card {
+  margin-top: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #64748b;
+  padding: 19px 24px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: #003bff;
+}
+
+.tabs button.active {
+  color: #003bff;
+  border-bottom-color: #003bff;
+}
+
+.tab-content {
+  padding: 28px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.tab-content h3 {
+  margin-top: 0;
+}
+
+.tab-content p {
+  color: #475569;
+}
+
+.specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.specs-table th,
+.specs-table td {
+  padding: 13px 18px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.specs-table th {
+  width: 30%;
+  background: #f1f5ff;
+  color: #103886;
+  font-weight: 700;
+}
+
+.specs-table tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+/* PRODUCTOS SIMILARES */
+
+.similar-section {
+  margin-top: 38px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.section-heading a {
+  color: #003bff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.section-heading a:hover {
+  text-decoration: underline;
+}
+
+/* VISOR DE IMAGEN */
+
+.image-dialog {
+  position: relative;
+  width: min(900px, 95vw);
+  max-height: 90dvh;
+  padding: 30px;
+  border: 0;
+  border-radius: 12px;
+}
+
+.image-dialog::backdrop {
+  background: #020617c9;
+}
+
+.image-dialog img {
+  display: block;
+  width: 100%;
+  max-height: 75dvh;
+  object-fit: contain;
+}
+
+.close-dialog {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: #f1f5f9;
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* ESTADOS */
+
+.status-message {
+  padding: 80px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.status-message a {
+  color: #003bff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+  .detail-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .image-preview {
+    height: 350px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .detail-container {
+    padding: 15px 12px 30px;
+  }
+
+  .detail-card {
+    padding: 14px;
+  }
+
+  .image-preview {
+    height: 280px;
+    padding: 16px;
+  }
+
+  .tabs button {
+    flex: 1;
+    padding: 14px 8px;
+    font-size: 12px;
+  }
+
+  .tab-content {
+    padding: 15px;
+  }
+
+  .specs-table th,
+  .specs-table td {
+    padding: 10px;
+    font-size: 11px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  .price-usd {
+    font-size: 28px;
+  }
+
+}
+/* GARANTIA Y BENEFICIOS */
+
+.additional-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.benefit-item svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #003bff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.benefit-item strong {
+  display: block;
+  color: #101827;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.benefit-item span {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+
+  .additional-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+}

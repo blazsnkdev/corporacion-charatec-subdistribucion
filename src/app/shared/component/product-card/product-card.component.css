@@ -402,3 +402,25 @@
   background: #003bff;
   color: #ffffff;
 }
+.product-image {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.product-detail-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.product-detail-link:hover {
+  color: #003bff;
+}
+
+.product-image img {
+  transition: transform .3s ease;
+}
+
+.product-image:hover img {
+  transform: scale(1.06);
+}

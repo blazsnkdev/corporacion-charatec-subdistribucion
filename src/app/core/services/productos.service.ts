@@ -686,6 +686,84 @@ export class ProductosService {
   );
 
 }
+async listarSimilares(
+  producto: Product,
+  privado: boolean
+): Promise<Product[]> {
+
+  const tabla = privado
+    ? 'products'
+    : 'catalogo_publico';
+
+  const columnas = privado
+    ? 'id,name,brand,category,price,currency,stock,image,active,offer,reference_price,part_number,model,tags,created_at'
+    : 'id,name,brand,category,image,active,offer,part_number,model,tags,created_at';
+
+  const consultar = async (
+    mismaMarca: boolean,
+    limite: number
+  ): Promise<Product[]> => {
+
+    const consulta = this.db
+      .from(tabla)
+      .select(columnas)
+      .eq('active', true)
+      .eq('category', producto.category)
+      .neq('id', producto.id);
+
+    const { data, error } = await (
+      mismaMarca
+        ? consulta.eq('brand', producto.brand)
+        : consulta.neq('brand', producto.brand)
+    )
+      .order('id')
+      .limit(limite);
+
+    if (error) throw error;
+
+    return Promise.all(
+
+      ((data ?? []) as unknown as Product[])
+        .map(async p => {
+
+          if (!privado) {
+
+            return this.adaptarProductoPublico(p);
+
+          }
+
+          return {
+
+            ...p,
+
+            specs: '',
+
+            photo: await this.obtenerImagen(p.image)
+
+          };
+
+        })
+
+    );
+
+  };
+
+  const mismaMarca = await consultar(true, 12);
+
+  if (mismaMarca.length >= 12) {
+
+    return mismaMarca;
+
+  }
+
+  const otrasMarcas = await consultar(
+    false,
+    12 - mismaMarca.length
+  );
+
+  return [...mismaMarca, ...otrasMarcas];
+
+}
 
 async obtenerDetallePublico(id: number): Promise<Product> {
 
